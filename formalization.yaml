@@ -1,0 +1,455 @@
+version: "v0.4"
+
+project:
+  name: "mathoverflow-481673"
+  description: >
+    Complete Lean 4 and Mathlib formalization resolving MathOverflow question 481673 ("Two new
+    formulas to solve the Bring quintic using only Jacobi \vartheta_3(q) and \vartheta_4(q)?",
+    posed by Tito Piezas III on November 2, 2024, examining two single-theta formulas stated
+    without proof by Emil Jann Fiedler in 2022) and both companion questions on \vartheta_2 and
+    modular unification. From a single Mathlib import, we prove the one-parameter Fiedler resolvent
+    and resultant-reciprocity Tschirnhaus elimination, Jacobi's triple product, quartic, and Landen
+    identities, Ramanujan's level-5 five-dissections and degree-5 multiplier equations, Gauss AGM
+    invariance and Jacobi's elliptic inversion lambda(tau(k)) = k^2, Formula I in theta_3 for every
+    nonzero real c (both roots in (0, 1) of the Bring-Legendre octic, all denominators nonzero, and
+    the c = 0 lemniscatic degeneration), Formula II in theta_4 for every real c with |c| >= 4 (both
+    roots in (0, 1) of Hermite's quartic, including c = +-4 double roots and the c <= -4 radical
+    inversion) plus its casus irreducibilis extension across 0 < |c| < 4 on the Fricke arc, the
+    single-modulus quarter-nome and modular-shift theta_2 resolutions together with sharp branch
+    obstructions, and the S_3 even-spin-structure orbit, Q-irreducible c = 2 Bring octic, and Klein
+    j-invariant quadratics with class-number-1 CM double roots j = 1728, 8000, and -3375.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+  license: "Apache-2.0"
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.CA"
+    - "math.CV"
+  msc2020:
+    - "12D10"
+    - "33E05"
+    - "11F11"
+    - "11F27"
+    - "30D05"
+
+sources:
+  - title: "Solving the Bring Quintic with a Single Jacobi Theta Constant: Five-Dissections, Modular Units, and Even Spin Structures"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_481673.pdf"
+    relationship: "other"
+    note: >
+      Accompanying self-contained 17-page AMS paper (LaTeX source at
+      paper/mathoverflow_481673.tex) proving Formula I in theta_3 across all nonzero real c and its
+      c = 0 lemniscatic limit, Formula II in theta_4 across all |c| >= 4 and across the Fricke-arc
+      casus irreducibilis 0 < |c| < 4, the quarter-nome and modular-shift Formula III resolutions
+      and sharp branch obstructions for theta_2, and the Fiedler resolvent, level-5 modular-unit,
+      S_3 even-spin-structure, octic-versus-quartic, and Klein j-invariant unification.
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Two new formulas to solve the Bring quintic using only Jacobi \\vartheta_3(q) and \\vartheta_4(q)?"
+    authors:
+      - "Tito Piezas III"
+    type: "web"
+    location: "https://mathoverflow.net/questions/481673"
+    relationship: "background"
+    note: >
+      MathOverflow question 481673 (posed November 2, 2024; revised November 3, 2024), asking for a
+      proof and derivation of two single-theta formulas for the roots of the Bring quintic x^5 +- 5
+      x + c = 0 (attributed to Emil Jann Fiedler, 2022), whether an analogous single-theta formula
+      holds for theta_2, and how the octic, Hermite quartic, and Klein j-invariants unify.
+  - title: "Ramanujan's Notebooks, Part III"
+    authors:
+      - "Bruce C. Berndt"
+    type: "paper"
+    location: "https://doi.org/10.1007/978-1-4612-0965-2"
+    relationship: "background"
+    note: >
+      Springer-Verlag, New York, 1991; background on Jacobi theta functions, five-dissections, and
+      degree-5 modular equations and multipliers.
+  - title: "Continued fractions and modular functions"
+    authors:
+      - "William Duke"
+    type: "paper"
+    location: "https://doi.org/10.1090/S0273-0979-05-01047-5"
+    relationship: "background"
+    note: >
+      Bulletin of the American Mathematical Society (N.S.) 42 (2005), no. 2, 137-163; background on
+      level-5 modular functions, Rogers-Ramanujan identities, and modular solutions of the quintic.
+  - title: "Aufloesung der Gleichungen fuenften Grades"
+    authors:
+      - "Ludwig Kiepert"
+    type: "paper"
+    location: "https://doi.org/10.1515/crll.1879.87.114"
+    relationship: "background"
+    note: >
+      Journal fuer die reine und angewandte Mathematik 87 (1879), 114-133; classical background on
+      elliptic and modular multiplier solutions of the quintic equation.
+  - title: "A simplified version of the fast algorithms of Brent and Salamin"
+    authors:
+      - "Donald J. Newman"
+    type: "paper"
+    location: "https://doi.org/10.1090/S0025-5718-1985-0771042-1"
+    relationship: "background"
+    note: >
+      Mathematics of Computation 44 (1985), no. 169, 207-210; background on elementary
+      arithmetic-geometric mean invariance for complete elliptic integrals and Jacobi theta series.
+
+status:
+  scope: >
+    Complete proofs of all 19 exported theorems in namespace Mathoverflow481673: Fiedler resolvent
+    Tschirnhaus elimination, Bring factorizations, and discriminant/lemniscatic specialization
+    (fiedlerResolvent_tschirnhaus_elimination, fiedlerResolvent_bring_factorizations,
+    fiedlerResolvent_discriminant_and_lemniscatic); Jacobi triple product, Jacobi quartic, and
+    Landen doubling (jacobi_triple_product, jacobi_quartic_and_landen); level-5 five-dissection,
+    degree-5 multiplier, and Bring-Legendre lambda identities (level5_berndt_and_bring_legendre);
+    Gauss AGM and Jacobi elliptic inversion lambda(tau(k)) = k^2 (jacobi_elliptic_inversion);
+    general upper-half-plane master factorizations for theta_3 and theta_4
+    (bring_theta3_general_tau, bring_theta4_general_tau); Bring-Legendre octic root classification,
+    Formula I for all nonzero real c, and c = 0 lemniscatic limit (bringOctic_classification,
+    bring_formula_I, bring_formula_I_lemniscatic); Hermite quartic classification, Formula II for
+    all |c| >= 4 including c = +-4 double roots, and Fricke-circle casus irreducibilis extension
+    across 0 < |c| < 4 (bringQuartic_classification, bring_formula_II,
+    bring_formula_II_casus_irreducibilis); single-modulus quarter-nome and modular-shift theta_2
+    Formula III resolutions and sharp branch obstructions for c >= 2000
+    (bring_formula_III_resolutions, bring_formula_III_branch_obstruction); S_3 even-spin orbit,
+    Q-irreducibility of the c = 2 Bring octic, and Klein j-invariant quadratics with CM roots
+    (bring_spin_orbit_octic_and_kleinJ); and the combined resolution theorem (bring_formulas_main).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google DeepMind proving and verification pipeline"
+      tool_setup: >
+        Gemini system performing proof construction, Lean 4 formalization against Mathlib, kernel
+        and axiom verification, comparator checking, and AMS paper preparation.
+      scope: >
+        One-parameter Fiedler resolvent and resultant-reciprocity Tschirnhaus elimination, Jacobi
+        triple product, quartic, Landen, and level-5 five-dissection/multiplier proofs, AGM and
+        Jacobi elliptic inversion, Formulas I and II (including c = 0 lemniscatic limit, c = +-4
+        double roots, c <= -4 radical sign analysis, and 0 < |c| < 4 Fricke-arc extension),
+        quarter-nome and modular-shift Formula III plus branch obstructions, S_3 spin-structure
+        orbit, c = 2 octic irreducibility, and Klein j-invariant quadratics, formalized in
+        Mathoverflow481673.lean with companion paper paper/mathoverflow_481673.tex.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: >
+    Verified statement fidelity of all 38 public definitions and all 19 exported theorems against
+    MathOverflow question 481673, checked zero-sorry and standard-axiom-only compilation under
+    mathlibStandardSet linters at default heartbeat budget, verified Challenge.lean against
+    Solution.lean across all 19 theorems with comparator, and checked numerical tables and
+    declaration alignment with paper/mathoverflow_481673.tex.
+
+dependencies:
+  lean: "leanprover/lean4:v4.35.0-rc2"
+  mathlib: "v4.35.0-rc2"
+
+entrypoints:
+  - "Mathoverflow481673"
+
+alignment:
+  definitions:
+    - source: "Table 4 (Mathoverflow481673.lean#L10): zeta5"
+      lean: "Mathoverflow481673.zeta5"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Primitive fifth root of unity zeta_5 = e^{2 pi i / 5}."
+    - source: "Table 4 (Mathoverflow481673.lean#L15): bringFactor"
+      lean: "Mathoverflow481673.bringFactor"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Rational Bring map Phi(u) = (5 u^3 - 5 u^2 + u)/(10 u^2 - 6 u + 1)."
+    - source: "Table 4 (Mathoverflow481673.lean#L20): fiedlerResolvent"
+      lean: "Mathoverflow481673.fiedlerResolvent"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "One-parameter degree-5 Fiedler resolvent F_A(X) in C[X]."
+    - source: "Table 4 (Mathoverflow481673.lean#L30): fiedlerInvariant"
+      lean: "Mathoverflow481673.fiedlerInvariant"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Rational Fiedler invariant J(A) = (A - 1)^4(A^2 - 6 A + 25)/A."
+    - source: "Table 4 (Mathoverflow481673.lean#L743): theta2"
+      lean: "Mathoverflow481673.theta2"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Principal-branch Jacobi theta constant theta_2(z) = 2 z^{1/4} sum_{n >= 0} z^{n(n+1)}."
+    - source: "Table 4 (Mathoverflow481673.lean#L748): theta2Quarter"
+      lean: "Mathoverflow481673.theta2Quarter"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Single-valued quarter-nome series theta2_tilde(t) = 2 t sum_{n >= 0} t^{4 n(n+1)}."
+    - source: "Table 4 (Mathoverflow481673.lean#L752): theta2Tau"
+      lean: "Mathoverflow481673.theta2Tau"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Upper-half-plane theta constant theta_2(tau) = theta2_tilde(e^{pi i tau / 4})."
+    - source: "Table 4 (Mathoverflow481673.lean#L756): theta3"
+      lean: "Mathoverflow481673.theta3"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Jacobi theta constant theta_3(z) = sum_{n in Z} z^{n^2}."
+    - source: "Table 4 (Mathoverflow481673.lean#L760): theta4"
+      lean: "Mathoverflow481673.theta4"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Jacobi theta constant theta_4(z) = sum_{n in Z} (-1)^n z^{n^2}."
+    - source: "Table 4 (Mathoverflow481673.lean#L764): modularLambda"
+      lean: "Mathoverflow481673.modularLambda"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Modular lambda function lambda(tau) = theta_2(tau)^4 / theta_3(e^{pi i tau})^4."
+    - source: "Table 4 (Mathoverflow481673.lean#L2202): level5Hauptmodul"
+      lean: "Mathoverflow481673.level5Hauptmodul"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Level-5 theta Hauptmodul A_3(tau) = 25(m - 1)/[m(5 - m)]."
+    - source: "Table 4 (Mathoverflow481673.lean#L2209): level5HauptmodulTheta2"
+      lean: "Mathoverflow481673.level5HauptmodulTheta2"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Dual level-5 Hauptmodul A_2(tau') built from m_2 = theta_2(tau')^2 / theta_2(5 tau')^2."
+    - source: "Table 4 (Mathoverflow481673.lean#L3866): ellipticK"
+      lean: "Mathoverflow481673.ellipticK"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Complete elliptic integral K(k) = integral on [0, 1] of [(1 - t^2)(1 - k^2 t^2)]^{-1/2} dt."
+    - source: "Table 4 (Mathoverflow481673.lean#L3870): ellipticTau"
+      lean: "Mathoverflow481673.ellipticTau"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Period ratio tau(k) = i K(sqrt{1 - k^2})/K(k)."
+    - source: "Table 4 (Mathoverflow481673.lean#L3874): nome"
+      lean: "Mathoverflow481673.nome"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Elliptic nome q(k) = e^{pi i tau(k)}."
+    - source: "Table 4 (Mathoverflow481673.lean#L3878): nomeFifth"
+      lean: "Mathoverflow481673.nomeFifth"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Positive real fifth root q_{1/5}(k) = e^{pi i tau(k)/5}."
+    - source: "Table 4 (Mathoverflow481673.lean#L3883): gaussEllipticIntegral"
+      lean: "Mathoverflow481673.gaussEllipticIntegral"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Gauss integral I(a, b) = integral on [0, pi/2] of (a^2 sin^2\theta + b^2 cos^2\theta)^{-1/2} d\theta."
+    - source: "Table 4 (Mathoverflow481673.lean#L4812): thetaParamDenom"
+      lean: "Mathoverflow481673.thetaParamDenom"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Shared denominator D_n(\vartheta; p, q) = \vartheta(zeta_5^n p)^2 - 4 \vartheta(q)^2 + 5 \vartheta(q^5)^2."
+    - source: "Table 4 (Mathoverflow481673.lean#L4818): thetaParam"
+      lean: "Mathoverflow481673.thetaParam"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Five-dissection theta parameter u_n(\vartheta; p, q) (equation (1.5))."
+    - source: "Table 4 (Mathoverflow481673.lean#L4823): bringOctic"
+      lean: "Mathoverflow481673.bringOctic"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Bring-Legendre octic relation for Formula I (equation (1.7))."
+    - source: "Table 4 (Mathoverflow481673.lean#L4827): modulusI"
+      lean: "Mathoverflow481673.modulusI"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Closed-form nested-radical modulus k_{I}(c) of Formula I (equation (1.8))."
+    - source: "Table 4 (Mathoverflow481673.lean#L4832): rootI"
+      lean: "Mathoverflow481673.rootI"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Formula I root map x_n = -c Phi(u_n(theta_3; q_{1/5}(k), q(k)))."
+    - source: "Table 4 (Mathoverflow481673.lean#L4837): bringQuartic"
+      lean: "Mathoverflow481673.bringQuartic"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Hermite's quartic relation for Formula II (equation (1.9))."
+    - source: "Table 4 (Mathoverflow481673.lean#L4842): modulusIITrig"
+      lean: "Mathoverflow481673.modulusIITrig"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Trigonometric modulus k_{II^{trig}}(c) = tan((1/4)arcsin(16/c^2))."
+    - source: "Table 4 (Mathoverflow481673.lean#L4848): modulusIIRad"
+      lean: "Mathoverflow481673.modulusIIRad"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Nested-radical modulus k_{II^{rad}(c) of Formula II (equation (1.10))."
+    - source: "Table 4 (Mathoverflow481673.lean#L4855): rootII"
+      lean: "Mathoverflow481673.rootII"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Formula II root map x_n = c Phi(u_n(theta_4; q_{1/5}(k), q(k)))."
+    - source: "Table 4 (Mathoverflow481673.lean#L4860): rootITau"
+      lean: "Mathoverflow481673.rootITau"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Upper-half-plane Formula I root map for general (c, tau) in C \times H."
+    - source: "Table 4 (Mathoverflow481673.lean#L4868): rootIITau"
+      lean: "Mathoverflow481673.rootIITau"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Upper-half-plane Formula II root map covering 0 < |c| < 4."
+    - source: "Table 4 (Mathoverflow481673.lean#L4875): compTau"
+      lean: "Mathoverflow481673.compTau"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Complementary period ratio tau'(k) = -1/tau(k)."
+    - source: "Table 4 (Mathoverflow481673.lean#L4881): rootIIIPrincipal"
+      lean: "Mathoverflow481673.rootIIIPrincipal"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Principal-branch theta_2(zeta_5^n (q')^{1/5}) candidate for Formula III."
+    - source: "Table 4 (Mathoverflow481673.lean#L4889): rootIIITauShift"
+      lean: "Mathoverflow481673.rootIIITauShift"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Upper-half-plane 2 n-shift theta_2((tau' + 2 n)/5) candidate for Formula III."
+    - source: "Table 4 (Mathoverflow481673.lean#L4896): rootIIIModular"
+      lean: "Mathoverflow481673.rootIIIModular"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Five-root modular-shift theta_2 completion at tau'_n = -1/(tau(k) + 2 n)."
+    - source: "Table 4 (Mathoverflow481673.lean#L4905): rootIIIQuarter"
+      lean: "Mathoverflow481673.rootIIIQuarter"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Single-modulus five-root quarter-nome theta2_tilde Formula III (equation (1.14))."
+    - source: "Table 4 (Mathoverflow481673.lean#L4911): spinInvariant3"
+      lean: "Mathoverflow481673.spinInvariant3"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Even-spin invariant I_3(lambda) = 16(2lambda - 1)^4/[lambda(1 - lambda)]."
+    - source: "Table 4 (Mathoverflow481673.lean#L4916): spinInvariant4"
+      lean: "Mathoverflow481673.spinInvariant4"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Even-spin invariant I_4(lambda) = 16(1 + lambda)^4/[lambda(1 - lambda)^2]."
+    - source: "Table 4 (Mathoverflow481673.lean#L4921): spinInvariant2"
+      lean: "Mathoverflow481673.spinInvariant2"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Even-spin invariant I_2(lambda) = 16(lambda - 2)^4/[lambda^2(1 - lambda)]."
+    - source: "Table 4 (Mathoverflow481673.lean#L4926): kleinJFromLambda"
+      lean: "Mathoverflow481673.kleinJFromLambda"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Klein j-invariant j(lambda) = 256(1 - lambda + lambda^2)^3/[lambda^2(1 - lambda)^2]."
+    - source: "Table 4 (Mathoverflow481673.lean#L4931): bringOcticRatPoly"
+      lean: "Mathoverflow481673.bringOcticRatPoly"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Rational Bring-Legendre octic polynomial in Q[X]."
+  statements:
+    - source: "Table 4 (Mathoverflow481673.lean#L501): fiedlerResolvent_tschirnhaus_elimination"
+      lean: "Mathoverflow481673.fiedlerResolvent_tschirnhaus_elimination"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Resultant-reciprocity Tschirnhaus elimination for Phi(u_n) (Theorem 2.2(a))."
+    - source: "Table 4 (Mathoverflow481673.lean#L596): fiedlerResolvent_bring_factorizations"
+      lean: "Mathoverflow481673.fiedlerResolvent_bring_factorizations"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Complete Bring factorizations X^5 +- 5 X + c from c^4 = +- J(A) (Theorem 2.2(b))."
+    - source: "Table 4 (Mathoverflow481673.lean#L653): fiedlerResolvent_discriminant_and_lemniscatic"
+      lean: "Mathoverflow481673.fiedlerResolvent_discriminant_and_lemniscatic"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Double-root square identity and lemniscatic F_1(X) collapse (Theorem 2.2(c))."
+    - source: "Table 4 (Mathoverflow481673.lean#L1306): jacobi_triple_product"
+      lean: "Mathoverflow481673.jacobi_triple_product"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Jacobi triple product identity for all |q| < 1, z != 0 (equation (3.2))."
+    - source: "Table 4 (Mathoverflow481673.lean#L1837): jacobi_quartic_and_landen"
+      lean: "Mathoverflow481673.jacobi_quartic_and_landen"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Jacobi quartic theta_2^4 + theta_4^4 = theta_3^4 and Landen doubling (equation (3.5))."
+    - source: "Theorem 3.2"
+      lean: "Mathoverflow481673.level5_berndt_and_bring_legendre"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Degree-5 theta-multiplier and level-5 I_3, I_4 identities (Theorem 3.2)."
+    - source: "Table 4 (Mathoverflow481673.lean#L4631): jacobi_elliptic_inversion"
+      lean: "Mathoverflow481673.jacobi_elliptic_inversion"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Positivity of K, theta_3(q(k))^2 = 2 K(k)/pi, and lambda(tau(k)) = k^2 (Theorem 4.1(b))."
+    - source: "Table 4 (Mathoverflow481673.lean#L5013): bring_theta3_general_tau"
+      lean: "Mathoverflow481673.bring_theta3_general_tau"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "General tau in H and complex c factorization for Formula I (Theorem 5.1(a))."
+    - source: "Table 4 (Mathoverflow481673.lean#L5115): bring_theta4_general_tau"
+      lean: "Mathoverflow481673.bring_theta4_general_tau"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "General tau in H and complex c factorization for Formula II (Theorem 5.1(b))."
+    - source: "Table 4 (Mathoverflow481673.lean#L5246): bringOctic_classification"
+      lean: "Mathoverflow481673.bringOctic_classification"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Exact classification of roots of the Bring octic in (0, 1) (Theorem 1.1(a))."
+    - source: "Table 4 (Mathoverflow481673.lean#L5353): bring_formula_I"
+      lean: "Mathoverflow481673.bring_formula_I"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Formula I: nonvanishing, factorization, distinctness, conjugation (Theorem 1.1(a))."
+    - source: "Table 4 (Mathoverflow481673.lean#L5399): bring_formula_I_lemniscatic"
+      lean: "Mathoverflow481673.bring_formula_I_lemniscatic"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Lemniscatic c = 0 limit: m(i) = 5(sqrt{5} - 2), A_3(i) = 1, pole (Theorem 1.1(b))."
+    - source: "Table 4 (Mathoverflow481673.lean#L5662): bringQuartic_classification"
+      lean: "Mathoverflow481673.bringQuartic_classification"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Complete classification of Hermite's quartic and k_{II^{rad} (Theorem 1.2(a))."
+    - source: "Table 4 (Mathoverflow481673.lean#L5869): bring_formula_II"
+      lean: "Mathoverflow481673.bring_formula_II"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Formula II for |c| >= 4, including double-root c = +- 4 (Theorem 1.2(b))."
+    - source: "Table 4 (Mathoverflow481673.lean#L6049): bring_formula_II_casus_irreducibilis"
+      lean: "Mathoverflow481673.bring_formula_II_casus_irreducibilis"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Fricke-circle extension of Formula II across 0 < |c| < 4 (Theorem 1.2(c))."
+    - source: "Table 4 (Mathoverflow481673.lean#L6320): bring_formula_III_resolutions"
+      lean: "Mathoverflow481673.bring_formula_III_resolutions"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Single-modulus five-root theta2_tilde Formula III, n in {0, 4}, and tau'_n (Theorem 1.3(a))."
+    - source: "Table 4 (Mathoverflow481673.lean#L7540): bring_formula_III_branch_obstruction"
+      lean: "Mathoverflow481673.bring_formula_III_branch_obstruction"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Branch-cut failure on {1, 2, 3, 4} and {1, 2, 3} for c >= 2000 (Theorem 1.3(b))."
+    - source: "Theorem 1.4"
+      lean: "Mathoverflow481673.bring_spin_orbit_octic_and_kleinJ"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "S_3 orbit, irreducible c = 2 octic, Klein j quadratics, and CM roots (Theorem 1.4)."
+    - source: "Table 4 (Mathoverflow481673.lean#L8195): bring_formulas_main"
+      lean: "Mathoverflow481673.bring_formulas_main"
+      module: "Mathoverflow481673"
+      status: "exact"
+      note: "Headline resolution of Formulas I and II for MathOverflow Question 481673."

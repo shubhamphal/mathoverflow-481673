@@ -1,0 +1,697 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array,booktabs,longtable}
+\usepackage{enumitem}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks,bookmarks=false,hypertexnames=false]{hyperref}
+\def\UrlBreaks{\do\/\do-\do0\do1\do2\do3\do4\do5\do6\do7\do8\do9}
+\raggedbottom
+
+\newcommand{\leandecl}[1]{\texttt{#1}}
+
+\setlist[enumerate]{leftmargin=2.2em,itemsep=2pt,topsep=4pt}
+\setlist[itemize]{leftmargin=1.8em,itemsep=2pt,topsep=4pt}
+
+\title[Solving the Bring Quintic with a Single Jacobi Theta Constant]{Solving the Bring Quintic with a Single Jacobi Theta Constant:\\Five-Dissections, Modular Units, and Even Spin Structures}
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+\subjclass[2020]{Primary 12D10, 33E05; Secondary 11F11, 11F27, 30D05}
+\keywords{Bring quintic, Jacobi theta constant, five-dissection, modular lambda function, level-five modular unit, elliptic integral, arithmetic--geometric mean, even spin structure, Klein j-invariant}
+
+\begin{document}
+
+\begin{abstract}
+
+We resolve an open problem posed by Tito Piezas III in November 2024 on MathOverflow, establishing two unconditional closed-form formulas (originally stated without proof or derivation by Emil Jann Fiedler in 2022) that express all five complex roots of the Bring quintic using a single Jacobi theta constant each, together with a complete resolution of the companion questions on the third theta constant $\vartheta_2$ and the underlying modular unification. For every nonzero real parameter $c$ and either root $k \in (0, 1)$ of the Bring--Legendre octic $256 k^8 - 512 k^6 + (384 + c^4) k^4 - (128 + c^4) k^2 + 16 = 0$, Formula I expresses all five distinct roots of $x^5 + 5 x + c = 0$ as rational functions of $\vartheta_3(\zeta_5^n q^{1/5})$, $\vartheta_3(q)$, and $\vartheta_3(q^5)$ ($n = 0, 1, 2, 3, 4$) with no quadratic-radical sign ambiguity and all denominators nonzero; at the lemniscatic boundary $c = 0$ ($k = 1/\sqrt{2}$, $\tau = i$), the degree-$5$ multiplier specializes to $5(\sqrt{5} - 2)$ and the underlying degree-$5$ resolvent drops to degree $3$. For every real $c$ with $|c| \ge 4$ and either root $k \in (0, 1)$ of Hermite's quartic $k^4 + (c/2)^2 k^3 + 2 k^2 - (c/2)^2 k + 1 = 0$, Formula II expresses all five roots of $x^5 - 5 x + c = 0$ (including the double root $\pm 1$ at $c = \pm 4$) with the identical algebraic shape in $\vartheta_4$ alone; moreover, we extend Formula II across the entire three-real-root casus irreducibilis $0 < |c| < 4$ along the open Fricke-circle arc $\tau = \sqrt{2} e^{i \varphi}$, $\varphi \in (\pi/4, \pi/2)$. For $\vartheta_2$ at the complementary period ratio $\tau' = -1/\tau$, we prove that the fractional factor $q^{1/4}$ obstructs the naive principal-branch formula for all $n \in \{1, 2, 3, 4\}$ and the naive $2 n$-shift $\vartheta_2((\tau' + 2 n)/5)$ for all $n \in \{1, 2, 3\}$ (while $n \in \{0, 4\}$ succeed), whereas both the modular-shift completion $\tau'_n = -1/(\tau + 2 n)$ and a new single-modulus quarter-nome formula in $\widetilde{\vartheta}_2(t) = 2 t \sum_{m \ge 0} t^{4 m(m+1)}$ at $t = e^{\pi i \tau' / 20}$ (equivalently $\vartheta_2((\tau' + 8 n)/5)$) recover all five roots. Finally, we unify all three formulas via a one-parameter Fiedler resolvent over the level-$5$ theta curve, the $S_3 = \mathrm{PSL}_2(\mathbb{Z})/\Gamma(2)$ orbit of even spin structures (explaining the irreducible octic versus split Hermite quartic dichotomy), and exact quadratic equations for Klein's modular $j$-invariant with class-number-$1$ complex-multiplication double roots at $j = 1728$, $8000$, and $-3375$. Every definition and theorem is completely formalized in Lean from standard library primitives with zero unproven assumptions.
+
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+\subsection{Historical background and the problem}
+
+By the Bring--Jerrard Tschirnhaus transformation of degrees $2$, $3$, and $4$, every complex quintic equation reduces in radicals to the one-parameter Bring normal form
+
+\begin{equation}
+x^5 \pm 5 x + c = 0. \tag{1.1}
+\end{equation}
+
+Following Hermite's 1858 solution via the eighth roots of the modular lambda function $\lambda(\tau)$, Kronecker's 1858 solution, Brioschi's 1858 resolvent, and Kiepert's 1879 multiplier equations \cite{Kiepert1879} (see also Doyle and McMullen \cite{DoyleMcMullen1989}, Duke \cite{Duke2005}, and King \cite{King1996} for modern expositions), classical elliptic solutions of (1.1) combine two or more modular functions (such as $\varphi(\tau) = \lambda(\tau)^{1/8}$ and $\psi(\tau) = (1 - \lambda(\tau))^{1/8}$, Dedekind eta-quotients, or the Rogers--Ramanujan continued fraction $R(q)$ \cite{Berndt2006,Duke2005}) and typically require coordinated sign choices for auxiliary square or fourth roots across the five roots.
+
+For $\tau$ in the complex upper half-plane $\mathcal{H} = \{\tau \in \mathbb{C} : \mathrm{Im}(\tau) > 0\}$ with nome $q = e^{\pi i \tau}$ ($|q| < 1$), consider the three classical Jacobi theta constants \cite[Chapter XXI]{WhittakerWatson1996}
+
+\begin{equation}
+\vartheta_2(q) = 2 q^{1/4} \sum_{m=0}^{\infty} q^{m(m+1)}, \qquad \vartheta_3(q) = \sum_{m=-\infty}^{\infty} q^{m^2}, \qquad \vartheta_4(q) = \sum_{m=-\infty}^{\infty} (-1)^m q^{m^2}, \tag{1.2}
+\end{equation}
+
+where $\vartheta_3$ and $\vartheta_4$ are holomorphic single-valued functions on the open unit disk $\mathbb{D} = \{z \in \mathbb{C} : |z| < 1\}$, while $\vartheta_2$ is holomorphic on $\mathcal{H}$ via the single-valued quarter-nome series
+
+\begin{equation}
+\widetilde{\vartheta}_2(t) = 2 t \sum_{m=0}^{\infty} t^{4 m(m+1)} = \sum_{m=-\infty}^{\infty} t^{(2 m + 1)^2} \quad (|t| < 1), \qquad \theta_2(\tau) = \widetilde{\vartheta}_2(e^{\pi i \tau / 4}), \tag{1.3}
+\end{equation}
+
+and defines a principal-branch function $\vartheta_2(z) = 2 \exp((\log z)/4) \sum_{m=0}^{\infty} z^{m(m+1)}$ on $\mathbb{D} \setminus \{0\}$. For an elliptic modulus $k \in (0, 1)$ with complementary modulus $k' = \sqrt{1 - k^2}$, define the complete elliptic integral of the first kind, the period ratio, the elliptic nome, and its positive real fifth root by
+
+\begin{equation}
+K(k) = \int_0^1 \frac{dt}{\sqrt{(1 - t^2)(1 - k^2 t^2)}}, \qquad \tau(k) = i\,\frac{K(k')}{K(k)}, \qquad q(k) = e^{\pi i \tau(k)}, \qquad q_{1/5}(k) = e^{\pi i \tau(k) / 5}. \tag{1.4}
+\end{equation}
+
+Put $\zeta_5 = e^{2 \pi i / 5}$. For any function $\vartheta : \mathbb{C} \to \mathbb{C}$, any pair $(p, q) \in \mathbb{C}^2$ (typically $q = p^5$), and each $n \in \{0, 1, 2, 3, 4\}$, introduce the shared theta-parameter operator and rational cubic--quadratic Bring map
+
+\begin{equation}
+D_n(\vartheta; p, q) = \vartheta(\zeta_5^n p)^2 - 4\,\vartheta(q)^2 + 5\,\vartheta(q^5)^2, \qquad u_n(\vartheta; p, q) = \frac{\vartheta(\zeta_5^n p)\,\vartheta(q^5) - \vartheta(q)^2}{D_n(\vartheta; p, q)}, \tag{1.5}
+\end{equation}
+
+\begin{equation}
+\Phi(u) = \frac{5 u^3 - 5 u^2 + u}{10 u^2 - 6 u + 1}. \tag{1.6}
+\end{equation}
+
+On November 2, 2024, Tito Piezas III posed MathOverflow Question 481673 \cite{Piezas2024}, examining two purely rational single-theta formulas posted without proof or derivation by Emil Jann Fiedler in 2022 (following an earlier 2021 Rogers--Ramanujan parameterization also due to Emil Jann Fiedler) and asking four concrete questions:
+
+\begin{enumerate}
+\item (\textbf{Formula I, using only $\vartheta_3$.}) For nonzero real $c$, determine whether the five quantities $x_n = -c\,\Phi(u_n(\vartheta_3; q_{1/5}(k), q(k)))$ ($n = 0, 1, 2, 3, 4$) solve $x^5 + 5 x + c = 0$ when $k \in (0, 1)$ satisfies the octic
+\begin{equation}
+256 k^8 - 512 k^6 + (384 + c^4) k^4 - (128 + c^4) k^2 + 16 = 0, \tag{1.7}
+\end{equation}
+such as the explicit nested-radical root
+\begin{equation}
+k_{\mathrm{I}}(c) = \sqrt{\frac{1}{2} + \frac{c\,\sqrt{-c^2 + \sqrt{c^4 + 256}}}{16\sqrt{2}}}. \tag{1.8}
+\end{equation}
+\item (\textbf{Formula II, using only $\vartheta_4$.}) For real $c$ with $|c| \ge 4$, determine whether the five values $x_n = c\,\Phi(u_n(\vartheta_4; q_{1/5}(k), q(k)))$ ($n = 0, 1, 2, 3, 4$) solve $x^5 - 5 x + c = 0$ when $k \in (0, 1)$ satisfies Hermite's quartic
+\begin{equation}
+k^4 + \left(\frac{c}{2}\right)^2 k^3 + 2 k^2 - \left(\frac{c}{2}\right)^2 k + 1 = 0, \tag{1.9}
+\end{equation}
+with explicit modulus
+\begin{equation}
+k_{\mathrm{II}}^{\mathrm{trig}}(c) = \tan\left(\frac{1}{4}\arcsin\frac{16}{c^2}\right), \qquad k_{\mathrm{II}}^{\mathrm{rad}}(c) = \sqrt{\frac{\sqrt{2}\,c - \sqrt{c^2 + \sqrt{c^4 - 256}}}{\sqrt{2}\,c + \sqrt{c^2 + \sqrt{c^4 - 256}}}}, \tag{1.10}
+\end{equation}
+and clarify how Formula II extends to the three-real-root regime $0 < |c| < 4$.
+\item (\textbf{Formula III, using only $\vartheta_2$.}) Since Jacobi's quartic identity $\vartheta_2(q)^4 + \vartheta_4(q)^4 = \vartheta_3(q)^4$ places $\vartheta_2$ alongside $\vartheta_3$ and $\vartheta_4$, determine whether an analogous closed-form root formula holds using only $\vartheta_2$.
+\item (\textbf{Derivation and unification.}) Supply a rigorous derivation of Formulas I and II from first principles, prove that they share an identical modular mechanism, explain why Formula I is governed by an irreducible octic whereas Formula II drops to a quartic, and determine the associated Klein $j$-invariants.
+\end{enumerate}
+
+\subsection{Summary of main theorems}
+
+We give complete, self-contained answers to all four parts of \cite{Piezas2024}, proving every intermediate algebraic, analytic, and modular identity from scratch (including Jacobi's triple product, Ramanujan's level-$5$ theta dissections and degree-$5$ multiplier relations, Newman's arithmetic--geometric mean invariance, and Jacobi's elliptic inversion theorem $\lambda(\tau(k)) = k^2$).
+
+\par\medskip\noindent\textbf{Theorem 1.1} (Formula I and its lemniscatic degeneration)\textbf{.}
+{\itshape (a) For every $c \in \mathbb{R} \setminus \{0\}$, the moduli $k_{\mathrm{I}}(c)$ and $k_{\mathrm{I}}(-c)$ are distinct elements of $(0, 1)$ satisfying $k_{\mathrm{I}}(c)^2 + k_{\mathrm{I}}(-c)^2 = 1$, and $\{k_{\mathrm{I}}(c), k_{\mathrm{I}}(-c)\}$ is the exact root set of the octic (1.7) in $(0, 1)$. For either root $k \in (0, 1)$ and every $n \in \{0, 1, 2, 3, 4\}$, both denominators $D_n(\vartheta_3; q_{1/5}(k), q(k))$ and $10 u_n^2 - 6 u_n + 1$ are nonzero, and setting $x_n = -c\,\Phi(u_n(\vartheta_3; q_{1/5}(k), q(k)))$ yields the exact factorization}
+
+\begin{equation}
+\prod_{n=0}^{4} (X - x_n) = X^5 + 5 X + c \quad \text{in } \mathbb{C}[X]. \tag{1.11}
+\end{equation}
+
+{\itshape The five roots $x_0, \ldots, x_4$ are pairwise distinct: $x_0 \in \mathbb{R}$ is the unique real root, while $\overline{x_1} = x_4$ and $\overline{x_2} = x_3$ are the two complex-conjugate pairs.}
+
+{\itshape (b) At $c = 0$, one has $k_{\mathrm{I}}(0) = 1/\sqrt{2}$ (solving (1.7)), $\tau(1/\sqrt{2}) = i$, $\lambda(i) = 1/2$, and $q = e^{-\pi}$; the degree-$5$ multiplier evaluates to Ramanujan's constant $\vartheta_3(e^{-\pi})^2 / \vartheta_3(e^{-5\pi})^2 = 5(\sqrt{5} - 2)$, the level-$5$ Hauptmodul takes the value $A_3(i) = 1$, at least one denominator $D_n(\vartheta_3; e^{-\pi/5}, e^{-\pi})$ vanishes (precisely two, counting multiplicity), and the degree-$5$ resolvent degenerates to $(5 X - 1)(10 X^2 - 6 X + 1)$.}
+
+\par\medskip\noindent\textbf{Theorem 1.2} (Formula II for $|c| \ge 4$ and its casus irreducibilis extension to $0 < |c| < 4$)\textbf{.}
+{\itshape (a) For $|c| < 4$, Hermite's quartic (1.9) has no root in $(0, 1)$. For every $c \in \mathbb{R}$ with $|c| \ge 4$, the exact root set of (1.9) in $(0, 1)$ is $\{k_1, k_2\}$ with $k_1 = k_{\mathrm{II}}^{\mathrm{trig}}(c)$ and its Landen dual $k_2 = (1 - k_1)/(1 + k_1)$, which are distinct for $|c| > 4$ and coalesce at $\sqrt{2} - 1$ when $|c| = 4$. Moreover, $k_{\mathrm{II}}^{\mathrm{rad}}(|c|) = k_1$, so $k_{\mathrm{II}}^{\mathrm{rad}}(c) = k_1 \in (0, 1)$ for $c \ge 4$, whereas for $c \le -4$ one has $k_{\mathrm{II}}^{\mathrm{rad}}(c) = 1/k_1 > 1$, so $-k_{\mathrm{II}}^{\mathrm{rad}}(c) = -1/k_1$ solves (1.9) while $k_{\mathrm{II}}^{\mathrm{rad}}(c)$ itself is not a root of (1.9) (solving the negated-sign companion quartic instead).}
+
+{\itshape (b) For every $c \in \mathbb{R}$ with $|c| \ge 4$, either root $k \in (0, 1)$ of (1.9), and every $n \in \{0, 1, 2, 3, 4\}$, the denominators $D_n(\vartheta_4; q_{1/5}(k), q(k))$ and $10 u_n^2 - 6 u_n + 1$ are both nonzero, and the assignment $x_n = c\,\Phi(u_n(\vartheta_4; q_{1/5}(k), q(k)))$ yields}
+
+\begin{equation}
+\prod_{n=0}^{4} (X - x_n) = X^5 - 5 X + c \quad \text{in } \mathbb{C}[X]. \tag{1.12}
+\end{equation}
+
+{\itshape Here $x_0 \in \mathbb{R}$, $\overline{x_1} = x_4$, and $\overline{x_2} = x_3$; the five roots are pairwise distinct for $|c| > 4$, while at $c = \pm 4$ they reproduce the double root $\pm 1$ with exact multiplicity $2$ and no vanishing denominators.}
+
+{\itshape (c) For every $c \in \mathbb{R}$ with $0 < |c| < 4$ (where $x^5 - 5 x + c = 0$ has three distinct real roots and one complex-conjugate pair), there exists $\varphi \in (\pi/4, \pi/2)$ such that $\tau = \sqrt{2} e^{i \varphi} \in \mathcal{H}$ satisfies $I_4(\lambda(\tau)) = c^4$, all ten denominators $D_n(\vartheta_4; e^{\pi i \tau / 5}, e^{\pi i \tau})$ and $10 u_n^2 - 6 u_n + 1$ are nonzero, and the five pairwise distinct quantities $x_n = c\,\Phi(u_n(\vartheta_4; e^{\pi i \tau / 5}, e^{\pi i \tau}))$ satisfy (1.12).}
+
+Notice the subtle sign distinction in Theorem 1.2(a): while $k_{\mathrm{II}}^{\mathrm{trig}}(c)$ depends only on $c^2$ and belongs to $(0, 1)$ for both $c \ge 4$ and $c \le -4$, replacing $c$ by $-c$ in $k_{\mathrm{II}}^{\mathrm{rad}}(c)$ inverts the fraction under the outer square root, producing $1/k_1 > 1$ for $c \le -4$ (where the real elliptic integral (1.4) is no longer real, although $k_{\mathrm{II}}^{\mathrm{rad}}(|c|) = k_1$ restores validity for all $|c| \ge 4$).
+
+Both Theorems 1.1(a) and 1.2(b)--(c) are specializations of general upper-half-plane theorems (Theorem 5.1 below) valid for all $\tau \in \mathcal{H}$ and all four complex fourth roots $c$ of the respective even-spin-structure Bring--Legendre invariants
+
+\begin{equation}
+I_3(\lambda) = \frac{16(2 \lambda - 1)^4}{\lambda(1 - \lambda)}, \qquad I_4(\lambda) = \frac{16(1 + \lambda)^4}{\lambda(1 - \lambda)^2}, \qquad I_2(\lambda) = \frac{16(\lambda - 2)^4}{\lambda^2(1 - \lambda)}, \tag{1.13}
+\end{equation}
+
+outside the isolated removable parameter locus $m = 2 \pm i$ (where $I_3 = -648$, respectively $I_4 = 648$, never encountered for real theta values).
+
+\par\medskip\noindent\textbf{Theorem 1.3} (Complete resolution of Formula III using only $\vartheta_2$)\textbf{.}
+{\itshape (a) Let $c \in \mathbb{R}$ with $|c| \ge 4$ and let $k \in (0, 1)$ satisfy Hermite's quartic (1.9). Set $\tau'(k) = -1/\tau(k) = i\,K(k)/K(k') \in \mathcal{H}$, complementary nome $q' = e^{\pi i \tau'(k)}$, and twentieth root $t = e^{\pi i \tau'(k)/20} \in (0, 1)$ (so $t^5 = (q')^{1/4}$ and $t^{25} = ((q')^5)^{1/4}$). Then for all $n \in \{0, 1, 2, 3, 4\}$, both denominators $D_n(\widetilde{\vartheta}_2; t, t^5)$ and $10 u_n^2 - 6 u_n + 1$ are nonzero, $\widetilde{\vartheta}_2(\zeta_5^n t) = \theta_2((\tau'(k) + 8 n)/5)$, and setting}
+
+\begin{equation}
+x_n^{\mathrm{III}} = c\,\Phi\left(u_n(\widetilde{\vartheta}_2; t, t^5)\right) = c\,\Phi\left(\frac{\theta_2((\tau'(k) + 8 n)/5)\,\theta_2(5 \tau'(k)) - \theta_2(\tau'(k))^2}{\theta_2((\tau'(k) + 8 n)/5)^2 - 4\,\theta_2(\tau'(k))^2 + 5\,\theta_2(5 \tau'(k))^2}\right) \tag{1.14}
+\end{equation}
+
+{\itshape yields the complete five-root factorization $\prod_{n=0}^{4} (X - x_n^{\mathrm{III}}) = X^5 - 5 X + c$ in $\mathbb{C}[X]$ at the single fixed period ratio $\tau'(k)$, with $x_0^{\mathrm{III}} \in \mathbb{R}$, $\overline{x_1^{\mathrm{III}}} = x_4^{\mathrm{III}}$, $\overline{x_2^{\mathrm{III}}} = x_3^{\mathrm{III}}$, and pairwise distinct roots for $|c| > 4$. Furthermore:}
+\begin{itemize}
+\item {\itshape for $n = 0$, the principal-branch candidate $x_0^{\mathrm{princ}} = c\,\Phi(u_0(\vartheta_2; e^{\pi i \tau'(k)/5}, q'))$, the $2 n$-shift candidate $x_0^{\mathrm{shift}}$ (using $\theta_2((\tau'(k) + 2 n)/5)$), and $x_0^{\mathrm{III}}$ all coincide with the Formula II real root $x_0^{\mathrm{II}}$;}
+\item {\itshape for $n = 4$, the $2 n$-shift candidate satisfies $x_4^{\mathrm{shift}} = x_1^{\mathrm{III}}$ (since $2 \cdot 4 = 8 \cdot 1$) and is an exact root of $x^5 - 5 x + c = 0$;}
+\item {\itshape for every $n \in \{0, 1, 2, 3, 4\}$, the modular-shift formula evaluating $(\theta_2(\tau'_n/5), \theta_2(\tau'_n), \theta_2(5 \tau'_n))$ at $\tau'_n = -1/(\tau(k) + 2 n)$ equals $x_n^{\mathrm{II}}$ term by term, providing a second five-root $\vartheta_2$ completion.}
+\end{itemize}
+{\itshape (b) (Exact fractional-power branch-cut obstruction.) For every $c \ge 2000$, at the Hermite quartic root $k = (1 - k_{\mathrm{II}}^{\mathrm{trig}}(c))/(1 + k_{\mathrm{II}}^{\mathrm{trig}}(c)) \in (0, 1)$, all denominators of both naive $\vartheta_2$ formulas are strictly nonzero, yet:}
+\begin{itemize}
+\item {\itshape the principal-branch formula $x_n^{\mathrm{princ}} = c\,\Phi(u_n(\vartheta_2; e^{\pi i \tau'(k)/5}, q'))$ satisfies $(x_n^{\mathrm{princ}})^5 - 5 x_n^{\mathrm{princ}} + c \ne 0$ for every $n \in \{1, 2, 3, 4\}$;}
+\item {\itshape the upper-half-plane $2 n$-shift formula $x_n^{\mathrm{shift}}$ satisfies $(x_n^{\mathrm{shift}})^5 - 5 x_n^{\mathrm{shift}} + c = 0$ for $n \in \{0, 4\}$ and $(x_n^{\mathrm{shift}})^5 - 5 x_n^{\mathrm{shift}} + c \ne 0$ for every $n \in \{1, 2, 3\}$.}
+\end{itemize}
+The arithmetic reason why $8 n$ replaces $2 n$ in (1.14) is transparent: because $\theta_2(\sigma + 8) = \theta_2(\sigma)$ has translation period $8$ (whereas $\vartheta_3$ and $\vartheta_4$ have period $2$), multiplying $t = e^{\pi i \tau'/20}$ by a fifth root of unity $\zeta_5^n = e^{2 \pi i n / 5}$ shifts $\tau'/5$ by $8 n / 5$ (since $8 \equiv 3 \not\equiv 0 \pmod 5$), preserving the five-dissection of $\widetilde{\vartheta}_2$, whereas multiplying $(q')^{1/5} = t^4$ by $\zeta_5^n$ introduces twentieth roots of unity $e^{\pm \pi i n / 10}$ that break the five-dissection by either a sign flip $w^{10} = -1$ (for $n = 1, 3$ in $x_n^{\mathrm{shift}}$ and $n = 1, 4$ in $x_n^{\mathrm{princ}}$) or the odd reflection $\widetilde{\vartheta}_2(-z) = -\widetilde{\vartheta}_2(z)$ (for $n = 2$ in both and $n = 3$ in $x_n^{\mathrm{princ}}$).
+
+\par\medskip\noindent\textbf{Theorem 1.4} (Spin-structure orbit, irreducible octic dichotomy, and Klein $j$-invariants)\textbf{.}
+{\itshape (a) For all $\lambda \in \mathbb{C} \setminus \{0, 1\}$, the modular transformations $S : \lambda \mapsto 1 - \lambda$ and $T : \lambda \mapsto \lambda / (\lambda - 1)$ generating $S_3 \cong \mathrm{PSL}_2(\mathbb{Z})/\Gamma(2)$ act transitively on $(I_3, -I_4, -I_2)$ via}
+
+\begin{equation}
+(I_3, I_4, I_2)(1 - \lambda) = (I_3, I_2, I_4)(\lambda), \qquad (I_3, I_4, I_2)\left(\frac{\lambda}{\lambda - 1}\right) = (-I_4, -I_3, I_2)(\lambda). \tag{1.15}
+\end{equation}
+
+{\itshape (b) Substituting $\lambda = k^2$, the invariant $I_4(k^2) = [4(1 + k^2)^2 / (k(1 - k^2))]^2$ is an exact square in $\mathbb{Q}(k)$, so $I_4(k^2) - c^4 = 0$ splits over $\mathbb{Q}(c^2)$ into the pair of signed Hermite quartics $k^4 \pm (c/2)^2 k^3 + 2 k^2 \mp (c/2)^2 k + 1 = 0$. By contrast, $I_3(k^2) = [4(2 k^2 - 1)^2 / (k\sqrt{1 - k^2})]^2$ is not a square in $\mathbb{Q}(k)$ because $1 - k^2$ is nonsquare, and at $c = 2$ the Bring--Legendre octic $256 X^8 - 512 X^6 + 400 X^4 - 144 X^2 + 16$ is irreducible of degree $8$ over $\mathbb{Q}$.}
+
+{\itshape (c) For every $\lambda \in \mathbb{C} \setminus \{0, 1\}$, Klein's modular invariant $j(\lambda) = 256(1 - \lambda + \lambda^2)^3 / (\lambda^2(1 - \lambda)^2)$ satisfies the exact quadratic equations}
+
+\begin{equation}
+j^2 - (c^8 + 207 c^4 + 3456)\,j + (144 - c^4)^3 = 0 \qquad (c^4 = I_3(\lambda),\text{ Formula I}), \tag{1.16}
+\end{equation}
+
+\begin{equation}
+j^2 - (c^8 - 207 c^4 + 3456)\,j + (144 + c^4)^3 = 0 \qquad (c^4 = I_4(\lambda)\text{ or }c^4 = I_2(\lambda),\text{ Formulas II--III}), \tag{1.17}
+\end{equation}
+
+{\itshape with exact discriminants $\Delta_{\mathrm{I}}(c^4) = c^4(c^4 + 256)(c^4 + 81)^2$ and $\Delta_{\mathrm{II}}(c^4) = c^4(c^4 - 256)(c^4 - 81)^2$. In particular, for Formula II the quadratic (1.17) collapses to the three class-number-$1$ complex-multiplication double roots $(j - 1728)^2 = 0$ at $c = 0$ ($\tau = 1 + i$, $\mathbb{Z}[i]$), $(j - 8000)^2 = 0$ at $|c| = 4$ ($\tau = i\sqrt{2}$, $\mathbb{Z}[\sqrt{-2}]$), and $(j + 3375)^2 = 0$ at $|c| = 3$, i.e., $c^4 = 81$ ($\tau = (1 + i\sqrt{7})/2$ on the Fricke arc, $\mathbb{Z}[(1 + \sqrt{-7})/2]$).}
+
+\section{The Fiedler Resolvent and Resultant--Reciprocity Tschirnhaus Elimination}
+
+The algebraic core common to Formulas I, II, and III is a one-parameter family of quintic resolvents parameterized by a single level-$5$ modular coordinate $A \in \mathbb{C} \setminus \{0\}$. Define
+
+\begin{equation}
+\mathcal{F}_A(X) = 25(A - 1)^2 X^5 - 50 A(A - 1) X^4 + 5 A(7 A + 3) X^3 - 10 A(A + 3) X^2 + A(A + 10) X - A \tag{2.1}
+\end{equation}
+
+and the degree-$6$ rational Fiedler invariant
+
+\begin{equation}
+J(A) = \frac{(A - 1)^4(A^2 - 6 A + 25)}{A}. \tag{2.2}
+\end{equation}
+
+\subsection{Universal five-dissection resolvent law}
+
+Consider any four complex numbers $(b, d, U, V)$ with $b \ne 0$, $d \ne 0$, $b^2 \ne d^2$, and $5 d^2 \ne b^2$ satisfying the two homogeneous level-$5$ relations
+
+\begin{equation}
+U V = b^2 - d^2, \qquad d\,(U^5 + V^5) = (b^2 - d^2)(b^4 - 4 b^2 d^2 + 11 d^4). \tag{2.3}
+\end{equation}
+
+Set $a_n = d + U \zeta_5^n + V \zeta_5^{4 n}$, $D_n = a_n^2 - 4 b^2 + 5 d^2$, and $u_n = (a_n d - b^2)/D_n$ for $n \in \{0, 1, 2, 3, 4\}$, together with the multiplier $m = b^2 / d^2$ and modular coordinate
+
+\begin{equation}
+A = \frac{25(m - 1)}{m(5 - m)}. \tag{2.4}
+\end{equation}
+
+Note that the cyclic norm of a general three-term $\zeta_5$-element evaluates purely algebraically (using $\zeta_5^4 + \zeta_5^3 + \zeta_5^2 + \zeta_5 + 1 = 0$) to
+
+\begin{equation}
+\prod_{n=0}^{4} (x + y \zeta_5^n + z \zeta_5^{4 n}) = x^5 + y^5 + z^5 - 5 x y z\,(x^2 - y z). \tag{2.5}
+\end{equation}
+
+\par\medskip\noindent\textbf{Proposition 2.1} (Universal five-dissection denominator norm and resolvent)\textbf{.}\ {\itshape Assume (2.3) with $b, d \ne 0$, $b^2 \ne d^2$, and $5 d^2 \ne b^2$. Then:}
+{\itshape (a) The product of the five parameter denominators satisfies the homogeneous degree-$12$ identity}
+
+\begin{equation}
+d^2 \prod_{n=0}^{4} D_n = (b^4 - 4 b^2 d^2 + 5 d^4)\,(b^4 + 20 b^2 d^2 - 25 d^4)^2. \tag{2.6}
+\end{equation}
+
+{\itshape (b) Whenever $b^4 - 4 b^2 d^2 + 5 d^4 \ne 0$ ($m \ne 2 \pm i$) and $b^4 + 20 b^2 d^2 - 25 d^4 \ne 0$ ($A \ne 1$), one has $A \notin \{0, 1\}$, $D_n \ne 0$ for all $n \in \{0, 1, 2, 3, 4\}$, and}
+
+\begin{equation}
+25(A - 1)^2 \prod_{n=0}^{4} (X - u_n) = \mathcal{F}_A(X). \tag{2.7}
+\end{equation}
+
+\begin{proof}[Proof]
+Using $U V = b^2 - d^2$, expand each denominator as a five-term element of $\mathbb{C}[\zeta_5]$:
+
+\begin{equation}
+D_n = (6 d^2 - 2 b^2) + 2 d U \zeta_5^n + U^2 \zeta_5^{2 n} + V^2 \zeta_5^{3 n} + 2 d V \zeta_5^{4 n}. \tag{2.8}
+\end{equation}
+
+For an indeterminate $X$, the linear combination $D_n X - (a_n d - b^2)$ is likewise a five-term $\zeta_5$-polynomial whose cyclic product over $n \in \{0, 1, 2, 3, 4\}$ is symmetric under $(U, V) \mapsto (\zeta_5 U, \zeta_5^4 V)$, hence depends only on $U V$, $U^5 + V^5$, and $(U V)^k$. Multiplying by $d^2$ and substituting (2.3) eliminates $U$ and $V$ completely; comparing coefficients gives
+
+\begin{equation}
+d^2 \prod_{n=0}^{4} \bigl(D_n X - (a_n d - b^2)\bigr) = \frac{m^2(5 - m)^2}{25}\,(b^4 - 4 b^2 d^2 + 5 d^4)\,d^8\,\mathcal{F}_A(X). \tag{2.9}
+\end{equation}
+
+Reading the $X^5$-coefficient yields (2.6), because $25(A - 1)^2 = (m^2 + 20 m - 25)^2 / [m^2(5 - m)^2]$ by (2.4). When both factors on the right of (2.6) are nonzero, every $D_n$ is nonzero, and dividing (2.9) by $d^2 \prod_{n=0}^{4} D_n$ gives (2.7).
+\end{proof}
+
+The two factors in (2.6) have distinct geometric meanings. The squared factor $m^2 + 20 m - 25 = 0$ has positive root $m = 5(\sqrt{5} - 2)$, where $A = 1$, $J(1) = 0$ ($c = 0$), and
+
+\begin{equation}
+\mathcal{F}_1(X) = 50 X^3 - 40 X^2 + 11 X - 1 = (5 X - 1)(10 X^2 - 6 X + 1), \tag{2.10}
+\end{equation}
+
+reflecting the simultaneous degeneration of two of the five parameters $u_n$ at $c = 0$. The simple factor $m^2 - 4 m + 5 = 0$ ($m = 2 \pm i$) corresponds to $A = 4 \pm 3 i$, where a single root $a_n$ has both $a_n d - b^2 = 0$ and $D_n = 0$ (a removable $0/0$ cancellation of $u_n$), with $J(4 \pm 3 i) = -648$; for real $b$ and nonzero real $d$, $b^4 - 4 b^2 d^2 + 5 d^4 = (b^2 - 2 d^2)^2 + d^4 > 0$ never vanishes.
+
+\subsection{Resultant--reciprocity elimination of $\Phi(u_n)$}
+
+\par\medskip\noindent\textbf{Theorem 2.2} (Tschirnhaus elimination via resultant reciprocity)\textbf{.}\ {\itshape Let $A \in \mathbb{C} \setminus \{0\}$ and $u_0, \ldots, u_4 \in \mathbb{C}$ satisfy $25(A - 1)^2 \prod_{n=0}^{4} (X - u_n) = \mathcal{F}_A(X)$.}
+{\itshape (a) If $A \ne 1$ and $A^2 - 6 A + 25 \ne 0$ (equivalently $J(A) \ne 0$), then $10 u_n^2 - 6 u_n + 1 \ne 0$ for every $n \in \{0, 1, 2, 3, 4\}$, and}
+
+\begin{equation}
+\prod_{n=0}^{4} \bigl(X - \Phi(u_n)\bigr) = X^5 + \frac{5}{J(A)}\,X - \frac{1}{J(A)}. \tag{2.11}
+\end{equation}
+
+{\itshape (b) Consequently, for every nonzero $c \in \mathbb{C}$: if $c^4 = J(A)$, then $\prod_{n=0}^{4} (X - (-c\,\Phi(u_n))) = X^5 + 5 X + c$; if $c^4 = -J(A)$, then $\prod_{n=0}^{4} (X - c\,\Phi(u_n)) = X^5 - 5 X + c$.}
+
+{\itshape (c) The double-root discriminant combination satisfies the exact square identity}
+
+\begin{equation}
+(A - 1)^4(A^2 - 6 A + 25) + 256 A = (A^3 - 5 A^2 + 15 A + 5)^2, \tag{2.12}
+\end{equation}
+
+{\itshape and at the lemniscatic point $A = 1$, $\mathcal{F}_1(X) = (5 X - 1)(10 X^2 - 6 X + 1)$.}
+
+\begin{proof}[Proof]
+Write $\Phi(u) = N(u)/M(u)$ with $N(u) = 5 u^3 - 5 u^2 + u$ and $M(u) = 10 u^2 - 6 u + 1 = 10(u - \rho_+)(u - \rho_-)$, where $\rho_{\pm} = (3 \pm i)/10$. Direct polynomial evaluation yields
+
+\begin{equation}
+10^5\,\mathcal{F}_A(\rho_+)\,\mathcal{F}_A(\rho_-) = 25(A - 1)^2(A^2 - 6 A + 25). \tag{2.13}
+\end{equation}
+
+Applying the resultant symmetry to the factorization of $\mathcal{F}_A$ gives
+
+\begin{equation}
+\bigl[25(A - 1)^2\bigr]^2 \prod_{n=0}^{4} M(u_n) = 10^5\,\mathcal{F}_A(\rho_+)\,\mathcal{F}_A(\rho_-) = 25(A - 1)^2(A^2 - 6 A + 25). \tag{2.14}
+\end{equation}
+
+When $A \ne 1$ and $A^2 - 6 A + 25 \ne 0$, the right-hand side is nonzero, so $M(u_n) \ne 0$ for all $n$ and $\prod_{n=0}^{4} M(u_n) = (A^2 - 6 A + 25)/[25(A - 1)^2]$.
+
+Next, for any $X \in \mathbb{C}$, the monic cubic $C_X(u) = u^3 - (1 + 2 X) u^2 + \frac{1 + 6 X}{5} u - \frac{X}{5} = \frac{1}{5}(N(u) - X M(u))$ splits over $\mathbb{C}$ (explicitly by Cardano's formula) as $(u - v_1)(u - v_2)(u - v_3)$, with elementary symmetric polynomials $e_1 = 1 + 2 X$, $e_2 = (1 + 6 X)/5$, and $e_3 = X/5$. Expressing the symmetric product $5\,\mathcal{F}_A(v_1)\mathcal{F}_A(v_2)\mathcal{F}_A(v_3)$ in terms of $(e_1, e_2, e_3)$ cancels every spurious term and yields the exact Weil-reciprocity identity
+
+\begin{equation}
+5\,\mathcal{F}_A(v_1)\,\mathcal{F}_A(v_2)\,\mathcal{F}_A(v_3) = (A - 1)^4(A^2 - 6 A + 25)\,X^5 + 5 A X - A. \tag{2.15}
+\end{equation}
+
+On the other hand, interchanging the $3 \times 5$ product turns the left-hand side into
+
+\begin{equation}
+5\bigl[25(A - 1)^2\bigr]^3 \prod_{n=0}^{4} (-C_X(u_n)) = 25(A - 1)^6 \prod_{n=0}^{4} \bigl(X M(u_n) - N(u_n)\bigr) = A\,J(A) \prod_{n=0}^{4} \bigl(X - \Phi(u_n)\bigr), \tag{2.16}
+\end{equation}
+
+using (2.14) and (2.2). Dividing by $A\,J(A) \ne 0$ proves (2.11) for every $X \in \mathbb{C}$, hence identically in $\mathbb{C}[X]$ (as two polynomials agreeing at infinitely many points coincide). Rescaling $X \mapsto -X/c$ (when $c^4 = J(A)$) or $X \mapsto X/c$ (when $c^4 = -J(A)$) immediately yields (b) without any assumption of simple roots, covering the double-root locus $|c| = 4$ (where $J(A) = -256$ and (2.12) vanishes) verbatim. Finally, (2.12) and $\mathcal{F}_1(X)$ are direct polynomial identities.
+\end{proof}
+
+\section{Jacobi's Triple Product, Classical Theta Relations, and Level-5 Dissections}
+
+\subsection{Elementary proof of Jacobi's triple product and classical identities}
+
+To keep the proof and formalization fully self-contained, we derive all infinite-product representations from Cauchy's finite $q$-binomial identity: for every $K \ge 0$, $|q| < 1$, and $z \in \mathbb{C} \setminus \{0\}$,
+
+\begin{equation}
+\prod_{k=0}^{K-1} (1 + z q^{2 k + 1})(1 + z^{-1} q^{2 k + 1}) = \sum_{n=-K}^{K} \frac{P_{2 K}}{P_{K - n}\,P_{K + n}}\,q^{n^2} z^n, \qquad P_m = \prod_{j=1}^{m} (1 - q^{2 j}). \tag{3.1}
+\end{equation}
+
+Equation (3.1) follows by induction on $K$ from the Pascal-type $q$-recurrence linking $P_{2 K}/(P_{K - n} P_{K + n})$ with $P_{2 K + 2}/(P_{K + 1 - n} P_{K + 1 + n})$. Multiplying both sides of (3.1) by $P_K$, bounding $|P_m|$ uniformly above by $\exp(1/(1 - |q|^2))$ and below by a positive constant $\delta(|q|) > 0$ (using $|\log(1 + w)| \le 2 |w|$ for $|w| \le 1/5$, deduced directly from the second-order Taylor remainder of $\exp$), and passing to the limit $K \to \infty$ term by term against the summable majorant $C |z|^n |q|^{n^2}$ establishes Jacobi's triple product \cite[Section 21.3]{WhittakerWatson1996}
+
+\begin{equation}
+\prod_{k=0}^{\infty} (1 - q^{2 k + 2})(1 + z q^{2 k + 1})(1 + z^{-1} q^{2 k + 1}) = \sum_{n=-\infty}^{\infty} z^n q^{n^2} \qquad (|q| < 1,\; z \ne 0). \tag{3.2}
+\end{equation}
+
+Specializing (3.2) to $z = 1$, $z = -1$, and $(q, z) \mapsto (t^4, t^4)$ gives the nonvanishing product formulas
+
+\begin{equation}
+\vartheta_3(q) = \prod_{k=0}^{\infty} (1 - q^{2 k + 2})(1 + q^{2 k + 1})^2, \qquad \vartheta_4(q) = \prod_{k=0}^{\infty} (1 - q^{2 k + 2})(1 - q^{2 k + 1})^2, \tag{3.3}
+\end{equation}
+
+\begin{equation}
+\widetilde{\vartheta}_2(t) = 2 t \prod_{k=0}^{\infty} (1 - t^{8 k + 8})(1 + t^{8 k + 8})^2 \qquad (|q| < 1,\; |t| < 1), \tag{3.4}
+\end{equation}
+
+so $\vartheta_3(q) \ne 0$, $\vartheta_4(q) \ne 0$, and $\theta_2(\tau) \ne 0$ throughout $\mathcal{H}$. Pairing even and odd indices in $\mathbb{Z}^2$ yields Landen's doubling identities $\vartheta_3(q)^2 + \vartheta_4(q)^2 = 2 \vartheta_3(q^2)^2$ and $\vartheta_3(t^4)^2 - \vartheta_4(t^4)^2 = 2 \widetilde{\vartheta}_2(t^2)^2$, while Euler's odd-distinct product identity gives $\vartheta_3(q)\vartheta_4(q) = \vartheta_4(q^2)^2$ and $\widetilde{\vartheta}_2(t)^2 = 2 \widetilde{\vartheta}_2(t^2)\vartheta_3(t^8)$. Squaring and combining produces Jacobi's quartic identity
+
+\begin{equation}
+\theta_2(\tau)^4 + \vartheta_4(q)^4 = \vartheta_3(q)^4 \quad (\tau \in \mathcal{H}), \qquad \vartheta_2(q)^4 + \vartheta_4(q)^4 = \vartheta_3(q)^4 \quad (q \in [0, 1)). \tag{3.5}
+\end{equation}
+
+Setting $\lambda(\tau) = \theta_2(\tau)^4 / \vartheta_3(q)^4$, we deduce $1 - \lambda(\tau) = \vartheta_4(q)^4 / \vartheta_3(q)^4$, $\lambda(\tau) \notin \{0, 1\}$, and from the Poisson functional equation of the two-variable Jacobi theta function the exact transformation laws
+
+\begin{equation}
+\vartheta_3(e^{-\pi i / \tau}) = s\,\vartheta_3(q), \qquad \theta_2(-1/\tau) = s\,\vartheta_4(q), \qquad \vartheta_4(e^{-\pi i / \tau}) = s\,\theta_2(\tau), \qquad s = (-i \tau)^{1/2}, \tag{3.6}
+\end{equation}
+
+together with $\lambda(-1/\tau) = 1 - \lambda(\tau)$, $\lambda(\tau + 1) = \lambda(\tau)/(\lambda(\tau) - 1)$, and $\lambda(\tau + 2) = \lambda(\tau)$.
+
+\subsection{Level-5 dissections, degree-5 multiplier identity, and the Bring--Legendre law}
+
+Partitioning the summation index $m = 5 k + r$ ($r \in \{0, 1, 2, 3, 4\}$) in $\vartheta_3$ and in the odd-square series (1.3) for $\widetilde{\vartheta}_2$, and pairing $r \leftrightarrow 4 - r$ (respectively $2 r + 1 \leftrightarrow -(2 r + 1)$), produces the exact three-term five-dissections \cite[Chapter 16, Entry 31, pp. 48--49]{Berndt1991}
+
+\begin{equation}
+\vartheta_3(\zeta_5^n p) = \vartheta_3(q^5) + U_3(p)\,\zeta_5^n + V_3(p)\,\zeta_5^{4 n} \qquad (|p| < 1,\; q = p^5), \tag{3.7}
+\end{equation}
+
+\begin{equation}
+\widetilde{\vartheta}_2(\zeta_5^n t) = \widetilde{\vartheta}_2(t^{25}) + U_2(t)\,\zeta_5^n + V_2(t)\,\zeta_5^{4 n} \qquad (|t| < 1), \tag{3.8}
+\end{equation}
+
+where $U_3(p) = 2 p \sum_{k \in \mathbb{Z}} q^{5 k^2 + 2 k}$, $V_3(p) = 2 p^4 \sum_{k \in \mathbb{Z}} q^{5 k^2 + 4 k}$, $U_2(t) = 2 t \sum_{k \in \mathbb{Z}} t^{20(5 k^2 + k)}$, and $V_2(t) = 2 t^9 \sum_{k \in \mathbb{Z}} t^{20(5 k^2 + 3 k)}$.
+
+\par\medskip\noindent\textbf{Theorem 3.1} (Level-$5$ quadratic, norm, and quintic identities)\textbf{.}\ {\itshape For all $|p| < 1$ (with $q = p^5$, $b = \vartheta_3(q)$, $d = \vartheta_3(q^5)$) and all $|t| < 1$ (with $b_2 = \widetilde{\vartheta}_2(t^5)$, $d_2 = \widetilde{\vartheta}_2(t^{25})$):}
+
+\begin{equation}
+U_3(p)\,V_3(p) = b^2 - d^2, \qquad d \prod_{n=0}^{4} \vartheta_3(\zeta_5^n p) = b^6, \qquad d\bigl(U_3(p)^5 + V_3(p)^5\bigr) = (b^2 - d^2)(b^4 - 4 b^2 d^2 + 11 d^4), \tag{3.9}
+\end{equation}
+
+\begin{equation}
+U_2(t)\,V_2(t) = b_2^2 - d_2^2, \qquad d_2 \prod_{n=0}^{4} \widetilde{\vartheta}_2(\zeta_5^n t) = b_2^6, \qquad d_2\bigl(U_2(t)^5 + V_2(t)^5\bigr) = (b_2^2 - d_2^2)(b_2^4 - 4 b_2^2 d_2^2 + 11 d_2^4). \tag{3.10}
+\end{equation}
+
+\begin{proof}[Proof]
+Partition $\mathbb{Z}^2$ according to multiplication by the Gaussian prime $2 + i$ of norm $5$: every $(r, s) \in \mathbb{Z}^2$ belongs either to the index-$5$ sublattice $(2 j + k, j - 2 k)$ (where $r^2 + s^2 = 5(j^2 + k^2)$) or uniquely to one of the four $i^c$-rotates of $(2 j + k + 1, j - 2 k)$ ($c \in \{0, 1, 2, 3\}$, where $r^2 + s^2 = (5 j^2 + 4 j) + (5 k^2 + 2 k) + 1$). Summing $q^{r^2 + s^2}$ yields $b^2 = d^2 + U_3(p) V_3(p)$. Restricting to odd pairs $(2 m + 1, 2 n + 1)$ via the analogous $(2 + i)$-bijection (where the sublattice has $(2 m + 1)^2 + (2 n + 1)^2 = 5[(2 j + 1)^2 + (2 k + 1)^2]$ and the four cosets have $4(5 j^2 + 3 j) + 4(5 k^2 + k) + 2$) gives $b_2^2 = d_2^2 + U_2(t) V_2(t)$.
+
+Next, apply the cyclotomic product identity $\prod_{n=0}^{4} (1 + c \zeta_5^{j n}) = (1 + c)^5$ if $5 \mid j$ and $1 + c^5$ if $5 \nmid j$ factor by factor to the triple products (3.3) and (3.4): splitting $k = 5 m + r$ yields $\prod_{n=0}^{4} \prod_{k=0}^{\infty} (1 \pm (\zeta_5^n p)^{a k + c}) = [\prod_{k=0}^{\infty} (1 \pm q^{a k + c})]^6 / \prod_{k=0}^{\infty} (1 \pm (q^5)^{a k + c})$ for $(a, c) \in \{(2, 2), (2, 1), (8, 8)\}$, proving $d \prod_{n=0}^{4} \vartheta_3(\zeta_5^n p) = b^6$ and $d_2 \prod_{n=0}^{4} \widetilde{\vartheta}_2(\zeta_5^n t) = b_2^6$ with zero modular-form machinery. Finally, expand $d \prod_{n=0}^{4} (d + U \zeta_5^n + V \zeta_5^{4 n})$ by (2.5) and substitute $U V = b^2 - d^2$:
+
+\begin{equation}
+b^6 = d\bigl[d^5 + U^5 + V^5 - 5 d(b^2 - d^2)(2 d^2 - b^2)\bigr] = d(U^5 + V^5) + 5 b^4 d^2 - 15 b^2 d^4 + 11 d^6, \tag{3.11}
+\end{equation}
+
+whence $d(U^5 + V^5) = b^6 - 5 b^4 d^2 + 15 b^2 d^4 - 11 d^6 = (b^2 - d^2)(b^4 - 4 b^2 d^2 + 11 d^4)$.
+\end{proof}
+
+We now connect the level-$5$ Hauptmodul
+
+\begin{equation}
+A_3(\tau) = \frac{25(m(\tau) - 1)}{m(\tau)(5 - m(\tau))}, \qquad m(\tau) = \frac{\vartheta_3(q)^2}{\vartheta_3(q^5)^2} \qquad (q = e^{\pi i \tau}), \tag{3.12}
+\end{equation}
+
+and its $\theta_2$-dual $A_2(\tau') = 25(m_2(\tau') - 1)/[m_2(\tau')(5 - m_2(\tau'))]$, $m_2(\tau') = \theta_2(\tau')^2 / \theta_2(5 \tau')^2$, directly to the Bring--Legendre invariants (1.13).
+
+\par\medskip\noindent\textbf{Theorem 3.2} (Degree-$5$ theta--multiplier and level-$5$ Bring--Legendre identities)\textbf{.}\ {\itshape For every $\tau \in \mathcal{H}$, write $q = e^{\pi i \tau}$, $a_2 = \theta_2(\tau)$, $a_3 = \vartheta_3(q)$, $a_4 = \vartheta_4(q)$, $b_2 = \theta_2(5 \tau)$, $b_3 = \vartheta_3(q^5)$, $b_4 = \vartheta_4(q^5)$, $m = a_3^2 / b_3^2$, and $\lambda = \lambda(\tau)$. Then $a_3^2 \ne b_3^2$, $5 b_3^2 \ne a_3^2$, and:}
+{\itshape (a) (Ramanujan; see Berndt \cite[Chapter 19, Entry 13, pp. 280--282]{Berndt1991})}
+
+\begin{equation}
+a_2 a_4 (a_3^2 - b_3^2) = b_2 b_4 (5 b_3^2 - a_3^2). \tag{3.13}
+\end{equation}
+
+{\itshape (b) (Degree-$5$ modular multiplier equation; cf. \cite[Chapter 19, Entry 13, pp. 280--282]{Berndt1991})}
+
+\begin{equation}
+256\,\lambda(1 - \lambda) = \frac{(m - 1)(5 - m)^5}{m^5}. \tag{3.14}
+\end{equation}
+
+{\itshape (c) (Three-spin level-$5$ Bring--Legendre identities) The values $A_3(\tau)$, $A_3(\tau + 5)$, and $A_2(-1/\tau)$ are all nonzero, with}
+
+\begin{equation}
+I_3(\lambda) = J\bigl(A_3(\tau)\bigr), \qquad I_4(\lambda) = -J\bigl(A_3(\tau + 5)\bigr) = -J\bigl(A_2(-1/\tau)\bigr). \tag{3.15}
+\end{equation}
+
+\begin{proof}[Proof]
+First combine the five-dissection of $\vartheta_3$ with the norm identity of $\vartheta_4$ and $\widetilde{\vartheta}_2$: applying (3.9) to $-p$ and (3.10) to $e^{\pi i \tau / 20}$, and eliminating $(U_3, V_3)$ via $\vartheta_3(\pm p)^2 - \vartheta_3(q^5)^2$, produces the unconditional sextic product identity
+
+\begin{equation}
+a_2 a_4 (a_3^2 - b_3^2)^6 = 256\,(a_3 b_3)^2\,(b_2 b_4)^5. \tag{3.16}
+\end{equation}
+
+Since all six theta constants are nonzero on $\mathcal{H}$, (3.16) immediately forces $a_3^2 \ne b_3^2$. Applying the Fricke involution $W_5 : \tau \mapsto \sigma = -1/(5 \tau)$ via (3.6) transforms $(a_3(\sigma), b_3(\sigma))$ proportionally to $(\sqrt{5}\,b_3(\tau), a_3(\tau))$, so $a_3(\sigma)^2 \ne b_3(\sigma)^2$ gives $5 b_3^2 \ne a_3^2$, and (3.16) at $\sigma$ translates into the dual sextic identity
+
+\begin{equation}
+b_2 b_4 (5 b_3^2 - a_3^2)^6 = 256\,(a_3 b_3)^2\,(a_2 a_4)^5. \tag{3.17}
+\end{equation}
+
+Dividing (3.16) by (3.17) yields $g(\tau)^6 = 1$ throughout $\mathcal{H}$, where the nonvanishing continuous ratio $g(\tau) = a_2 a_4 (a_3^2 - b_3^2) / [b_2 b_4 (5 b_3^2 - a_3^2)]$ is locally constant on the connected upper half-plane (as sixth roots of unity are discrete) and strictly positive real at $\tau = i$ (since $1 < \vartheta_3(e^{-5\pi}) < \vartheta_3(e^{-\pi})$ and $5 \vartheta_3(e^{-5\pi})^2 - \vartheta_3(e^{-\pi})^2 > 0$ by Fricke duality from $\vartheta_3(e^{-\pi}) < \vartheta_3(e^{-\pi/5})$). Therefore $g(\tau) \equiv 1$, proving (3.13).
+
+Substituting $b_2 b_4 = a_2 a_4 (a_3^2 - b_3^2)/(5 b_3^2 - a_3^2)$ into (3.16) and cancelling $a_2 a_4 (a_3^2 - b_3^2)^5 \ne 0$ gives $(a_3^2 - b_3^2)(5 b_3^2 - a_3^2)^5 = 256 (a_3 b_3)^2 (a_2 a_4)^4$. Dividing by $a_3^{12}$ and using $\lambda(1 - \lambda) = (a_2 a_4)^4 / a_3^8$ yields (3.14). Next, set $\mu = 256 \lambda(1 - \lambda) = (m - 1)(5 - m)^5 / m^5$. Then $16(2 \lambda - 1)^4 = 16(1 - 4 \lambda(1 - \lambda))^2 = 16(1 - \mu/64)^2 = (\mu - 64)^2 / 256$, so $I_3(\lambda) = (\mu - 64)^2 / \mu$. Substituting (3.14) and (3.12), a direct rational identity verifies
+
+\begin{equation}
+\frac{1}{\mu}(\mu - 64)^2 = \frac{\bigl[(m - 1)(5 - m)^5 - 64 m^5\bigr]^2}{m^5(m - 1)(5 - m)^5} = \frac{(m^2 + 20 m - 25)^4(m^2 - 2 m + 5)^2}{m^5(m - 1)(5 - m)^5} = J\bigl(A_3(\tau)\bigr), \tag{3.18}
+\end{equation}
+
+because $A_3 - 1 = -(m^2 + 20 m - 25)/[m(5 - m)]$ and $A_3^2 - 6 A_3 + 25 = 25(m^2 - 2 m + 5)^2 / [m^2(5 - m)^2]$. Applying the first equation of (3.15) to $\tau + 5$ (where $\lambda(\tau + 5) = \lambda/(\lambda - 1)$ and $I_3(\lambda/(\lambda - 1)) = -I_4(\lambda)$) gives $I_4(\lambda) = -J(A_3(\tau + 5))$. Finally, applying (3.13)--(3.14) at $\sigma + 1$ with $\sigma = -1/(5 \tau')$ and $\tau' = -1/\tau$ converts $(\vartheta_3, \vartheta_4)$ at $\sigma + 1$ to $(\vartheta_4, \vartheta_3)$ at $\sigma$ and then via (3.6) to $(\theta_2(\tau'), \theta_2(5 \tau'))$, yielding $m_4(\sigma) = 5 / m_2(\tau')$ (so $A_3(\sigma + 1) = 25 / A_2(\tau')$) and $\nu := -256(1 - \lambda')/(\lambda')^2 = (m_2 - 1)(5 - m_2)^5 / m_2^5$ for $\lambda' = \lambda(\tau') = 1 - \lambda$, whence $I_4(\lambda) = I_2(\lambda') = -(\nu - 64)^2/\nu = -J(A_2(\tau'))$ by (3.18).
+\end{proof}
+
+\section{Gauss's AGM via Newman's Substitution and Jacobi's Elliptic Inversion}
+
+To pass from arbitrary $\tau \in \mathcal{H}$ in Theorem 3.2 to the concrete elliptic-integral nomes $q(k)$ and $q_{1/5}(k)$ in (1.4), we require Jacobi's classical inversion formulas $\vartheta_3(q(k))^2 = 2 K(k)/\pi$ and $\lambda(\tau(k)) = k^2$ for every $k \in (0, 1)$. Define Gauss's elliptic integral for $a, b > 0$ by
+
+\begin{equation}
+I(a, b) = \int_0^{\pi/2} \frac{d\theta}{\sqrt{a^2 \sin^2\theta + b^2 \cos^2\theta}}. \tag{4.1}
+\end{equation}
+
+\par\medskip\noindent\textbf{Theorem 4.1} (Gauss AGM invariance and Jacobi's elliptic inversion)\textbf{.}
+{\itshape (a) For all $a, b > 0$, setting $a_1 = (a + b)/2$ and $b_1 = \sqrt{a b}$, one has $I(a, b) = I(a_1, b_1)$, as well as $I(a, a) = \pi/(2 a)$ and $\pi/(2 a) \le I(a, b) \le \pi/(2 b)$ when $b \le a$.}
+
+{\itshape (b) For every $k \in (0, 1)$ with $k' = \sqrt{1 - k^2}$, one has $K(k) = I(k', 1) > 0$, $K(k') = I(k, 1) > 0$, $\mathrm{Im}(\tau(k)) > 0$, $q_{1/5}(k)^5 = q(k)$, $\vartheta_3(q(k))^2 = 2 K(k)/\pi$, and $\lambda(\tau(k)) = k^2$.}
+
+\begin{proof}[Proof]
+For (a), we formalize Newman's elementary change of variables \cite{Newman1985} on finite intervals (avoiding improper-integral overhead): for every $R > \sqrt{a b}$, substituting $x = a \tan\theta$ turns $\int_{\arctan(b/R)}^{\arctan(R/a)} (a^2 \sin^2\theta + b^2 \cos^2\theta)^{-1/2}\,d\theta$ into $\int_{a b / R}^{R} [(x^2 + a^2)(x^2 + b^2)]^{-1/2}\,dx$. The strictly increasing substitution $u = (x - a b / x)/2$ maps $[a b / R, R]$ onto $[-(R - a b / R)/2, (R - a b / R)/2]$ and satisfies $u^2 + a_1^2 = (x + a b / x)^2 / 4$ and $(x^2 + a^2)(x^2 + b^2) = x^2 (u^2 + a_1^2)(u^2 + b_1^2)$ with $du/dx = (x + a b / x)/(2 x)$, transforming the integral into $\frac{1}{2} \int_{-S}^{S} [(u^2 + a_1^2)(u^2 + b_1^2)]^{-1/2}\,du = \int_0^{S} [(u^2 + a_1^2)(u^2 + b_1^2)]^{-1/2}\,du = \int_0^{\arctan(S/a_1)} (a_1^2 \sin^2\theta + b_1^2 \cos^2\theta)^{-1/2}\,d\theta$ with $S = (R - a b / R)/2$. Letting $R \to +\infty$ yields $I(a, b) = I(a_1, b_1)$.
+
+For (b), substituting $t = \sin\theta$ on $[0, \beta]$ ($\beta < \pi/2$) and passing to $\beta \to (\pi/2)^-$ against the integrable majorant $(k')^{-1}(1 - t)^{-1/2}$ yields $K(k) = I(k', 1) = I(1, k')$. Next, for any $y > 0$ with $r = e^{-\pi y} \in (0, 1)$, let $a_0 = \vartheta_3(r)^2 > 0$, $b_0 = \vartheta_4(r)^2 > 0$, and $\kappa(y) = \theta_2(i y)^2 / \vartheta_3(r)^2 \in (0, 1)$, so $\sqrt{1 - \kappa(y)^2} = b_0 / a_0$ by (3.5). Landen's identities give $(a_0 + b_0)/2 = \vartheta_3(r^2)^2$ and $\sqrt{a_0 b_0} = \vartheta_4(r^2)^2$, so iterating (a) $n$ times yields $I(a_0, b_0) = I(\vartheta_3(r^{2^n})^2, \vartheta_4(r^{2^n})^2)$. As $n \to \infty$, $r^{2^n} \to 0$ drives both arguments to $1$, so the sandwich bounds in (a) give $I(a_0, b_0) = \pi/2$; by homogeneity of $I$, $K(\kappa(y)) = I(1, b_0 / a_0) = a_0 I(a_0, b_0) = (\pi/2)\,\vartheta_3(r)^2$. Applying (3.6) at $\tau = i y$ yields $\vartheta_3(e^{-\pi / y})^2 = y\,\vartheta_3(r)^2$ and $\kappa(1/y) = \sqrt{1 - \kappa(y)^2}$, whence $K(\sqrt{1 - \kappa(y)^2}) / K(\kappa(y)) = y$. Finally, $y \mapsto \kappa(y)$ is continuous on $(0, \infty)$ with $\kappa(y) \le 16 e^{-\pi y / 2} \to 0$ as $y \to +\infty$ and $\kappa(y) = \sqrt{1 - \kappa(1/y)^2} \to 1$ as $y \to 0^+$, so the intermediate value theorem produces $y > 0$ with $\kappa(y) = k$; then $\tau(k) = i y$, $\vartheta_3(q(k))^2 = 2 K(k)/\pi$, and $\lambda(\tau(k)) = \kappa(y)^2 = k^2$.
+\end{proof}
+
+\section{Proofs of Formulas I and II and the Casus Irreducibilis Extension}
+
+\subsection{Upper-half-plane master theorems and Formula I}
+
+\par\medskip\noindent\textbf{Theorem 5.1} (General upper-half-plane Bring factorizations)\textbf{.}\ {\itshape Let $\tau \in \mathcal{H}$, $p = e^{\pi i \tau / 5}$, $q = e^{\pi i \tau}$, and $c \in \mathbb{C} \setminus \{0\}$.}
+{\itshape (a) If $c^4 = I_3(\lambda(\tau))$ and either $\vartheta_3(q)^4 - 4 \vartheta_3(q)^2 \vartheta_3(q^5)^2 + 5 \vartheta_3(q^5)^4 \ne 0$ or $c^4 \ne -648$, then all ten denominators $D_n(\vartheta_3; p, q)$ and $10 u_n^2 - 6 u_n + 1$ ($n = 0, \ldots, 4$) are nonzero, and $\prod_{n=0}^{4} (X - (-c\,\Phi(u_n(\vartheta_3; p, q)))) = X^5 + 5 X + c$.}
+
+{\itshape (b) If $c^4 = I_4(\lambda(\tau))$ and either $\vartheta_4(q)^4 - 4 \vartheta_4(q)^2 \vartheta_4(q^5)^2 + 5 \vartheta_4(q^5)^4 \ne 0$ or $c^4 \ne 648$, then all ten denominators $D_n(\vartheta_4; p, q)$ and $10 u_n^2 - 6 u_n + 1$ ($n = 0, \ldots, 4$) are nonzero, and $\prod_{n=0}^{4} (X - c\,\Phi(u_n(\vartheta_4; p, q))) = X^5 - 5 X + c$.}
+
+\begin{proof}[Proof]
+For (a), if $m^2 - 4 m + 5 = 0$ (with $m = \vartheta_3(q)^2 / \vartheta_3(q^5)^2$), polynomial division gives $(m - 1)(5 - m)^5 + 8 m^5 = (-m^4 + 30 m^3 - 150 m^2 + 750 m - 625)(m^2 - 4 m + 5) = 0$, so (3.14) forces $\lambda(1 - \lambda) = -1/32$, $(2 \lambda - 1)^2 = 9/8$, and $c^4 = I_3(\lambda) = -648$; likewise if $m^2 + 20 m - 25 = 0$, then $A_3(\tau) = 1$ and $c^4 = J(1) = 0$, contradicting $c \ne 0$. Combining Theorems 3.1, 3.2(c), Proposition 2.1(b), and Theorem 2.2(b) proves (a).
+
+For (b), shift to $\sigma = \tau + 5 \in \mathcal{H}$, where $e^{\pi i \sigma / 5} = -p$, $e^{\pi i \sigma} = -q$, and $e^{5 \pi i \sigma} = -q^5$, so $\vartheta_3(\zeta_5^n e^{\pi i \sigma / 5}) = \vartheta_4(\zeta_5^n p)$, $\vartheta_3(e^{\pi i \sigma}) = \vartheta_4(q)$, and $\vartheta_3(e^{5 \pi i \sigma}) = \vartheta_4(q^5)$ via $\vartheta_3(-z) = \vartheta_4(z)$. If $m(\sigma)^2 - 4 m(\sigma) + 5 = 0$, then $\lambda(\sigma)(1 - \lambda(\sigma)) = -1/32$ with $\lambda(\sigma) = \lambda/(\lambda - 1)$, giving $(1 - \lambda)^2 = 32 \lambda$, $(1 + \lambda)^2 = 36 \lambda$, and $c^4 = I_4(\lambda) = 648$. Since $c^4 = I_4(\lambda) = -J(A_3(\sigma))$ by (3.15), Proposition 2.1(b) and Theorem 2.2(b) yield (b).
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1.1]
+Writing $w = (k^2 - 1/2)^2$, the octic (1.7) rewrites as $256 w^2 + c^4 w - c^4/4 = 0$, equivalently $I_3(k^2) = c^4$ for $k \in (0, 1)$. For $c \in \mathbb{R} \setminus \{0\}$, the unique positive root is $w = \delta^2$ with $\delta = c\sqrt{-c^2 + \sqrt{c^4 + 256}} / (16\sqrt{2}) \in (-1/2, 1/2) \setminus \{0\}$, yielding the exact two roots $k_{\mathrm{I}}(\pm c) = \sqrt{1/2 \pm \delta} \in (0, 1)$ with $k_{\mathrm{I}}(c)^2 + k_{\mathrm{I}}(-c)^2 = 1$. For either root $k$, Theorem 4.1(b) gives $\lambda(\tau(k)) = k^2$, so $c^4 = I_3(\lambda(\tau(k))) > 0$ (in particular $c^4 \ne -648$ and $c^4 + 256 \ne 0$). Theorem 5.1(a) gives nonvanishing of all ten denominators and (1.11). Since $\gcd(X^5 + 5 X + c, 5 X^4 + 5) = 1$ (as $c^4 + 256 > 0$), all five roots are simple. Because $q_{1/5}(k), q(k) \in (0, 1)$ are real and $\overline{\zeta_5^n} = \zeta_5^{-n \bmod 5}$, complex conjugation gives $\overline{x_n} = x_{-n \bmod 5}$, forcing $x_0 \in \mathbb{R}$, $\overline{x_1} = x_4$, and $\overline{x_2} = x_3$.
+
+At $c = 0$, $k_{\mathrm{I}}(0) = 1/\sqrt{2}$ is self-complementary, so $\tau(1/\sqrt{2}) = i$, and $\lambda(i) = \lambda(-1/i) = 1 - \lambda(i)$ gives $\lambda(i) = 1/2$. By (3.15), $J(A_3(i)) = I_3(1/2) = 0$. Since $m(i) = \vartheta_3(e^{-\pi})^2 / \vartheta_3(e^{-5\pi})^2 > 0$ is real, $A_3(i)$ is real, ruling out $A_3(i)^2 - 6 A_3(i) + 25 = (A_3(i) - 3)^2 + 16 = 0$ and forcing $A_3(i) = 1$, i.e., $m(i)^2 + 20 m(i) - 25 = 0$, so $m(i) = 5(\sqrt{5} - 2)$. Proposition 2.1(a) then gives $\prod_{n=0}^{4} D_n(\vartheta_3; e^{-\pi/5}, e^{-\pi}) = 0$, so some $D_n$ vanishes, while Theorem 2.2(c) gives $\mathcal{F}_1(X) = (5 X - 1)(10 X^2 - 6 X + 1)$.
+\end{proof}
+
+Table~\ref{tab:formula-I} illustrates Formula I across representative parameters $c$, including the lemniscatic point $c = 0$.
+
+\begin{table}[htbp]
+\centering
+\caption{Numerical evaluation of Formula~I for $x^5 + 5 x + c = 0$ via $\vartheta_3$ alone.}
+\label{tab:formula-I}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$c$ & $k_{\mathrm{I}}(c)$ & $q(k)$ & Real root $x_0$ & Pair $x_{1,4}$ & Pair $x_{2,3}$ & Klein $j(\tau)$ \\\midrule
+$0$ & $0.70710678$ & $0.04321392$ & $0$ (degenerate) & $\pm(1 + i)$ (lim.) & $\pm(1 - i)$ (lim.) & $1728$ \\
+$+1$ & $0.81935421$ & $0.06910407$ & $-0.19993610$ & $+1.104466 \pm 1.059830 i$ & $-1.004497 \pm 1.060947 i$ & $2489.28$ \\
+$+2$ & $0.90133527$ & $0.10311593$ & $-0.39800262$ & $+1.146180 \pm 1.065658 i$ & $-0.947178 \pm 1.074454 i$ & $6711.53$ \\
+$-3$ & $0.30729198$ & $0.00619899$ & $+0.58616072$ & $+0.890268 \pm 1.101223 i$ & $-1.183348 \pm 1.073308 i$ & $26774.66$ \\
+$+5$ & $0.98899800$ & $0.22332646$ & $-0.88896604$ & $+1.247111 \pm 1.090968 i$ & $-0.802628 \pm 1.185082 i$ & $523668.51$ \\
+$+10$ & $0.99920851$ & $0.34287777$ & $-1.28881486$ & $+1.367422 \pm 1.136456 i$ & $-0.723015 \pm 1.389814 i$ & $102082834.85$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Formula II for $|c| \ge 4$ and the Fricke-circle casus irreducibilis $0 < |c| < 4$}
+
+\begin{proof}[Proof of Theorem 1.2]
+For $k \in (0, 1)$, Hermite's quartic (1.9) rewrites as $4(1 + k^2)^2 = c^2 k(1 - k^2)$, which upon squaring (since both sides are positive) is equivalent to $I_4(k^2) = c^4$. Because $4(1 + k^2)^2 - 16 k(1 - k^2) = 4(k^2 + 2 k - 1)^2 \ge 0$, no root in $(0, 1)$ exists when $|c| < 4$. When $|c| \ge 4$, the quadruple-angle identity $\sin(4\theta) = 4 \tan\theta (1 - \tan^2\theta)/(1 + \tan^2\theta)^2$ shows that $k_1 = \tan(\frac{1}{4}\arcsin(16/c^2)) \in (0, \sqrt{2} - 1]$ satisfies (1.9), and the polynomial identity
+
+\begin{equation}
+4(1 + x^2)^2 y(1 - y^2) - 4(1 + y^2)^2 x(1 - x^2) = -4(y - x)\bigl((1 + x) y - (1 - x)\bigr)\bigl((1 - x) y + (1 + x)\bigr)(1 + x y) \tag{5.1}
+\end{equation}
+
+shows that the roots of (1.9) in $(0, 1)$ are precisely $k_1$ and $k_2 = (1 - k_1)/(1 + k_1) \in [\sqrt{2} - 1, 1)$, coalescing at $\tan(\pi/8) = \sqrt{2} - 1$ if and only if $|c| = 4$. Setting $A = \sqrt{2}\,|c|$ and $B = \sqrt{c^2 + \sqrt{c^4 - 256}}$, one checks $(A^2 - B^2) B^2 = 256$, $k_{\mathrm{II}}^{\mathrm{rad}}(|c|) = \sqrt{(A - B)/(A + B)} \in (0, \sqrt{2} - 1]$, and (1.9), forcing $k_{\mathrm{II}}^{\mathrm{rad}}(|c|) = k_1$; for $c \le -4$, negating $c$ swaps $A - B$ and $A + B$, giving $k_{\mathrm{II}}^{\mathrm{rad}}(c) = 1/k_1 > 1$, where $-1/k_1$ solves (1.9) and $(1/k_1)^4 + (c/2)^2(1/k_1)^3 + 2(1/k_1)^2 - (c/2)^2(1/k_1) + 1 = c^2(1 - k_1^2)/(2 k_1^3) > 0$.
+
+For part (b), let $|c| \ge 4$ and let $k \in (0, 1)$ solve (1.9). By Theorem 4.1(b), $\lambda(\tau(k)) = k^2$ and $I_4(\lambda(\tau(k))) = c^4$. Note that even when $c^4 = 648$ ($c = \pm 648^{1/4} \approx \pm 5.04538$), the nome $q(k) \in (0, 1)$ is real, so $b = \vartheta_4(q(k))$ and $d = \vartheta_4(q(k)^5)$ are nonzero real numbers and $b^4 - 4 b^2 d^2 + 5 d^4 = (b^2 - 2 d^2)^2 + d^4 > 0$ holds unconditionally. Theorem 5.1(b) therefore establishes nonvanishing of all ten denominators and (1.12) for every $|c| \ge 4$, with distinct roots when $|c| > 4$ (as $c^4 - 256 > 0$) and the same conjugation symmetry $\overline{x_n} = x_{-n \bmod 5}$.
+
+For part (c), assume $0 < |c| < 4$ and parameterize the Fricke arc $\gamma(\varphi) = \sqrt{2} e^{i \varphi}$ for $\varphi \in [\pi/4, \pi/2]$, which lies in $\mathcal{H}$ and satisfies $-2/\gamma(\varphi) = -\overline{\gamma(\varphi)}$. For any $\tau \in \mathcal{H}$ with $\sigma = -1/\tau$, define the quotient $\mu = \vartheta_4(e^{\pi i \sigma})^2 / \vartheta_3(e^{\pi i \sigma})^2$, so $\mu^2 = 1 - \lambda(\sigma) = \lambda(\tau)$. Landen's doubling identities give $\lambda(-2/\tau) = \lambda(2 \sigma) = [(1 - \mu)/(1 + \mu)]^2$, and substituting this into $I_4$ yields the exact Fricke invariance
+
+\begin{equation}
+I_4\bigl(\lambda(-2/\tau)\bigr) = I_4(\mu^2) = I_4\bigl(\lambda(\tau)\bigr) \qquad (\tau \in \mathcal{H}). \tag{5.2}
+\end{equation}
+
+Combined with the reflection symmetry $\overline{\lambda(\tau)} = \lambda(-\overline{\tau})$, equation (5.2) shows that the function $S(\varphi) = I_4(\lambda(\gamma(\varphi)))$ obeys $\overline{S(\varphi)} = I_4(\lambda(-\overline{\gamma(\varphi)})) = I_4(\lambda(-2/\gamma(\varphi))) = S(\varphi)$, so $S(\varphi)$ is strictly real and continuous on $[\pi/4, \pi/2]$. At the left endpoint, $\gamma(\pi/4) = 1 + i$ gives $\lambda(1 + i) = \lambda(i)/(\lambda(i) - 1) = -1$ and $S(\pi/4) = I_4(-1) = 0$. At the right endpoint, $\gamma(\pi/2) = i\sqrt{2}$ is fixed by $\tau \mapsto -2/\tau$, so its positive square root $k_0 = \sqrt{\lambda(i\sqrt{2})} \in (0, 1)$ satisfies $k_0 = (1 - k_0)/(1 + k_0)$, giving $k_0 = \sqrt{2} - 1$, $\lambda(i\sqrt{2}) = 3 - 2\sqrt{2}$, and $S(\pi/2) = 256$. Since $0 < c^4 < 256$, the intermediate value theorem furnishes $\varphi \in (\pi/4, \pi/2)$ with $I_4(\lambda(\gamma(\varphi))) = c^4$. Because $0 < c^4 < 256 < 648$, Theorem 5.1(b) gives nonvanishing of all ten denominators, the complete factorization (1.12), and (since $c^4 \ne 256$) five pairwise distinct roots.
+\end{proof}
+
+Table~\ref{tab:formula-II} displays Formula II both in the classical regime $|c| \ge 4$ (including the double-root boundary $c = \pm 4$ and the $k_{\mathrm{II}}^{\mathrm{rad}}$ inversion for $c \le -4$) and along the Fricke-circle casus irreducibilis $0 < |c| < 4$ (including the complex-multiplication point $c = 3$, $\tau = (1 + i\sqrt{7})/2$, $j = -3375$).
+
+\begin{table}[htbp]
+\centering
+\caption{Numerical evaluation of Formula~II for $x^5 - 5 x + c = 0$ via $\vartheta_4$ alone.}
+\label{tab:formula-II}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$c$ & Modulus / Fricke angle & Roots of $x^5 - 5 x + c = 0$ from $\vartheta_4$ alone & Klein $j(\tau)$ \\\midrule
+$+1$ & $\varphi/\pi = 0.28853299$ & $-1.541652,\; +0.200064,\; +1.440500,\; -0.049456 \pm 1.499441 i$ & $1625 \pm 638.75 i$ \\
+$+2$ & $\varphi/\pi = 0.33219063$ & $-1.582036,\; +0.402102,\; +1.371882,\; -0.095974 \pm 1.510795 i$ & $200 \pm 2013.95 i$ \\
+$+3$ & $\varphi/\pi = 0.38497327$ & $-1.618034,\; +0.618034,\; +1.275682,\; -0.137841 \pm 1.527312 i$ & $-3375$ \\
+$+4$ & $k_1 = k_{\mathrm{rad}} = 0.41421356$ & $-1.650629,\; +1\text{ (double)},\; -0.174685 \pm 1.546869 i$ & $8000$ \\
+$-4$ & $k_1 = 0.41421356,\; k_{\mathrm{rad}} = 2.41421356$ & $+1.650629,\; -1\text{ (double)},\; +0.174685 \pm 1.546869 i$ & $8000$ \\
+$+5$ & $k_1 = k_{\mathrm{rad}} = 0.17539053$ & $-1.680494,\; +1.047153 \pm 0.305074 i,\; -0.206906 \pm 1.567896 i$ & $262976.73$ \\
+$-5$ & $k_1 = 0.17539053,\; k_{\mathrm{rad}} = 5.70156212$ & $+1.680494,\; -1.047153 \pm 0.305074 i,\; +0.206906 \pm 1.567896 i$ & $262976.73$ \\
+$+10$ & $k_1 = k_{\mathrm{rad}} = 0.04019429$ & $-1.802191,\; +1.221401 \pm 0.650175 i,\; -0.320306 \pm 1.672015 i$ & $97922796.33$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Formula III Using Only $\vartheta_2$: Single-Modulus Resolution and Branch Obstruction}
+
+\begin{proof}[Proof of Theorem 1.3]
+Let $|c| \ge 4$ and let $k \in (0, 1)$ solve (1.9). Set $\tau' = -1/\tau(k) = i y'$ with $y' = K(k)/K(k') > 0$ and $t = e^{-\pi y' / 20} \in (0, 1)$, so $b_2 = \widetilde{\vartheta}_2(t^5) = \theta_2(\tau')$ and $d_2 = \widetilde{\vartheta}_2(t^{25}) = \theta_2(5 \tau')$ are positive real numbers. Hence $b_2^4 - 4 b_2^2 d_2^2 + 5 d_2^4 > 0$, while $c^4 = I_4(k^2) = -J(A_2(\tau')) \ne 0$ by (3.15) implies $A_2(\tau') \ne 1$ and $b_2^4 + 20 b_2^2 d_2^2 - 25 d_2^4 \ne 0$. Applying (3.8), (3.10), Proposition 2.1(b), and Theorem 2.2(b) gives nonvanishing of all ten denominators and the complete five-root factorization $\prod_{n=0}^{4} (X - x_n^{\mathrm{III}}) = X^5 - 5 X + c$. Directly from (1.3), $\zeta_5^n t = \exp(\pi i (\tau' + 8 n)/20)$, so $\widetilde{\vartheta}_2(\zeta_5^n t) = \theta_2((\tau' + 8 n)/5)$. In particular, at $n = 4$ in the $2 n$-shift formula, $(\tau' + 2 \cdot 4)/5 = (\tau' + 8 \cdot 1)/5$, giving $x_4^{\mathrm{shift}} = x_1^{\mathrm{III}}$, which is an exact root of $x^5 - 5 x + c = 0$.
+
+For the modular-shift completion, fix $n \in \{0, 1, 2, 3, 4\}$ and write $\sigma_n = \tau(k) + 2 n \in \mathcal{H}$ and $\tau'_n = -1/\sigma_n$, with multiplier $s_n = (-i \sigma_n)^{1/2} \ne 0$. Applying the middle identity of (3.6) to $5 \sigma_n$, $\sigma_n$, and $\sigma_n / 5$ yields
+
+\begin{equation}
+\theta_2(\tau'_n / 5) = \sqrt{5}\,s_n\,\vartheta_4(q^5), \qquad \theta_2(\tau'_n) = s_n\,\vartheta_4(q), \qquad \theta_2(5 \tau'_n) = \frac{s_n}{\sqrt{5}}\,\vartheta_4(\zeta_5^n q_{1/5}). \tag{6.1}
+\end{equation}
+
+In the parameter $(a d - b^2)/(a^2 - 4 b^2 + 5 d^2)$, the product $a d = s_n^2\,\vartheta_4(q^5)\vartheta_4(\zeta_5^n q_{1/5})$ is symmetric, while $a^2 + 5 d^2 = 5 s_n^2 \vartheta_4(q^5)^2 + s_n^2 \vartheta_4(\zeta_5^n q_{1/5})^2$ exchanges the roles of $a$ and $d$ with exact compensation by the factor $5$, and $s_n^2$ cancels completely, proving $x_n^{\mathrm{mod}} = x_n^{\mathrm{II}}$ for every $n$ (and in particular $x_0^{\mathrm{princ}} = x_0^{\mathrm{shift}} = x_0^{\mathrm{III}} = x_0^{\mathrm{II}}$ since $t > 0$ places $(q')^{1/5} = t^4$ on the positive real axis).
+
+To prove the branch-cut obstruction (b), let $c \ge 2000$ and choose $k = (1 - k_1)/(1 + k_1)$ with $k_1 = k_{\mathrm{II}}^{\mathrm{trig}}(c) \le 25/(3 c^2)$. Then $\lambda(\tau') = 1 - k^2 = 4 k_1/(1 + k_1)^2 < 1/65537$. On the other hand, $|\vartheta_4(r)| \le 1$ on $(0, 1)$ by (3.3), so (3.5) gives $\vartheta_3(r)^4 \le \theta_2(i y')^4 + 1$; if $t \ge 1/2$, then $\theta_2(i y') \ge 2 t^5 \ge 1/16$ and $\lambda(\tau') \ge 1/65537$, a contradiction. Thus $0 < t < 1/2$, so $t^8 < 1/256$.
+
+For any unit-modulus phase $w \in \mathbb{C}$ ($|w| = 1$), define the candidate $X(w) = c\,\Phi(u(w))$ with $a(w) = \widetilde{\vartheta}_2(w t)$, $b = \widetilde{\vartheta}_2(t^5)$, $d = \widetilde{\vartheta}_2(t^{25})$, $D(w) = a(w)^2 - 4 b^2 + 5 d^2$, and $u(w) = (a(w) d - b^2)/D(w)$. Both $x_n^{\mathrm{shift}}$ and $x_n^{\mathrm{princ}}$ have the form $X(w)$: specifically $x_n^{\mathrm{shift}} = X(w_n^{\mathrm{shift}})$ with $w_n^{\mathrm{shift}} = e^{\pi i n / 10}$, while $x_n^{\mathrm{princ}} = X(w_n^{\mathrm{princ}})$ with $w_n^{\mathrm{princ}} = e^{\pi i n / 10}$ for $n \in \{0, 1, 2\}$ and $w_n^{\mathrm{princ}} = e^{-\pi i (5 - n)/10}$ for $n \in \{3, 4\}$ (by taking principal arguments in $(-\pi, \pi]$). Using $t < 1/2$, geometric-series tail bounds give $|D(w)| \ge \frac{7}{2} t^2 > 0$, $|u(w)| \le 1/100$, $|10 u(w)^2 - 6 u(w) + 1| \ge 9/10 > 0$, $|\Phi(u(w)) - (-w^{-2} t^8)| \le \frac{1}{12} t^8$, and $\frac{9}{10} \le c t^{10} \le \frac{11}{10}$. Every obstructed index falls into one of two clean regimes:
+
+\begin{enumerate}
+\item {\itshape Puiseux sign flip $w^{10} = -1$} (covering $w_1^{\mathrm{shift}} = w_1^{\mathrm{princ}} = e^{\pi i / 10}$, $w_3^{\mathrm{shift}} = e^{3 \pi i / 10}$, and $w_4^{\mathrm{princ}} = e^{-\pi i / 10}$). Setting $v = \Phi(u(w))/t^8$, one has $(-w^{-2})^5 = -w^{-10} = +1$ and $|v - (-w^{-2})| \le 1/12$, whence $|v^5 - 1| \le \frac{5}{12}(13/12)^4 < 3/5$ and $\mathrm{Re}(v^5) \ge 2/5 > 0$. Since $|5 \Phi(u(w))| \le 1/10$,
+\begin{equation}
+\mathrm{Re}\left(\frac{X(w)^5 - 5 X(w) + c}{c}\right) = (c t^{10})^4\,\mathrm{Re}(v^5) - 5\,\mathrm{Re}(\Phi(u(w))) + 1 > \frac{9}{10} > 0, \tag{6.2}
+\end{equation}
+so $X(w)^5 - 5 X(w) + c \ne 0$ (asymptotically $X(w)^5 \sim +c$ rather than $-c$).
+\item {\itshape Odd-theta sign flip $w = -\zeta_5^{m_0}$} (covering $w_2^{\mathrm{shift}} = w_2^{\mathrm{princ}} = e^{\pi i / 5} = -\zeta_5^3$ and $w_3^{\mathrm{princ}} = e^{-\pi i / 5} = -\zeta_5^2$). Because $\widetilde{\vartheta}_2$ is odd, $a(-\zeta_5^{m_0}) = -a(\zeta_5^{m_0})$ and $D(-\zeta_5^{m_0}) = D(\zeta_5^{m_0})$, so
+\begin{equation}
+u(-\zeta_5^{m_0}) - u(\zeta_5^{m_0}) = -\frac{2\,a(\zeta_5^{m_0})\,d}{D(\zeta_5^{m_0})} \ne 0 \tag{6.3}
+\end{equation}
+by the nonvanishing of $a(\zeta_5^{m_0})$ and $d$. On the disk $|u| \le 1/100$, $\Phi$ is strictly injective and $2$-Lipschitz (since $\Phi'(0) = 1$), so $X(-\zeta_5^{m_0}) \ne x_{m_0}^{\mathrm{III}}$ while $|X(-\zeta_5^{m_0}) - x_{m_0}^{\mathrm{III}}| \le 6(c t^{10}) t^{14} < 1$. Meanwhile, every other true root $x_m^{\mathrm{III}}$ ($m \ne m_0$) satisfies $|x_m^{\mathrm{III}} - x_{m_0}^{\mathrm{III}}| \ge \frac{3}{4} t^{-2} > 3 > 1$, so $X(-\zeta_5^{m_0}) \ne x_m^{\mathrm{III}}$ for all $m \in \{0, 1, 2, 3, 4\}$, and therefore $X(-\zeta_5^{m_0})^5 - 5 X(-\zeta_5^{m_0}) + c = \prod_{m=0}^{4} (X(-\zeta_5^{m_0}) - x_m^{\mathrm{III}}) \ne 0$.
+\end{enumerate}
+\end{proof}
+Table~\ref{tab:formula-III} exhibits the exact index-by-index behavior of all three single-modulus $\vartheta_2$ formulas at $c = 5$, $k_1 = \tan(\frac{1}{4}\arcsin(16/25)) \approx 0.17539053$ ($q' \approx 0.20555336$), confirming $|P(x)| = |x^5 - 5 x + 5| > 0$ on $\{1, 2, 3, 4\}$ for $x_n^{\mathrm{princ}}$, on $\{1, 2, 3\}$ for $x_n^{\mathrm{shift}}$, and full five-root exactness of $x_n^{\mathrm{III}}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of principal-branch, $2 n$-shift, and quarter-nome $\widetilde{\vartheta}_2$ candidates at $c = +5$ ($P(x) = x^5 - 5 x + 5$).}
+\label{tab:formula-III}
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$n$ & Principal $x_n^{\mathrm{princ}}$ ($\lvert P \rvert$) & $2 n$-shift $x_n^{\mathrm{shift}}$ ($\lvert P \rvert$) & Quarter-nome $x_n^{\mathrm{III}}$ ($\lvert P \rvert$) \\\midrule
+$0$ & $-1.680494$ ($0$) & $-1.680494$ ($0$) & $-1.680494$ ($0$) \\
+$1$ & $+0.994773 - 0.019562 i$ ($0.9965$) & $+0.994773 - 0.019562 i$ ($0.9965$) & $+1.047153 - 0.305074 i$ ($0$) \\
+$2$ & $-1.380605 + 4.935563 i$ ($3519.07$) & $-1.380605 + 4.935563 i$ ($3519.07$) & $-0.206906 - 1.567896 i$ ($0$) \\
+$3$ & $-1.380605 - 4.935563 i$ ($3519.07$) & $+0.918451 - 0.097783 i$ ($0.9988$) & $-0.206906 + 1.567896 i$ ($0$) \\
+$4$ & $+0.994773 + 0.019562 i$ ($0.9965$) & $+1.047153 - 0.305074 i$ ($0$) & $+1.047153 + 0.305074 i$ ($0$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Even Spin Structures, the Octic--Quartic Dichotomy, and Klein $j$-Invariants}
+
+\begin{proof}[Proof of Theorem 1.4]
+The six $S_3$-action identities (1.15), the square identity $I_4(k^2) = [4(1 + k^2)^2 / (k(1 - k^2))]^2$, the Hermite quartic splitting of $16(1 + k^2)^4 - c^4 k^2(1 - k^2)^2$, the three Klein $j$-invariant quadratic relations (1.16)--(1.17) (which result from eliminating $\mu = \lambda(1 - \lambda)$ between $j(\lambda) = 256(1 - \mu)^3 / \mu^2$ and $I_3(\lambda) = 16(1 - 4\mu)^2/\mu$, respectively between $j$ and $I_4$, with $I_2(\lambda) = I_4(1 - \lambda)$ and $j(1 - \lambda) = j(\lambda)$), the discriminant factorizations $\Delta_{\mathrm{I}}(t) = t(t + 256)(t + 81)^2$ and $\Delta_{\mathrm{II}}(t) = t(t - 256)(t - 81)^2$, and the three complex-multiplication specializations at $t \in \{0, 256, 81\}$ follow by clearing nonzero denominators $\lambda \ne 0$ and $1 - \lambda \ne 0$.
+
+Geometrically, the three single-theta formulas correspond to the three cosets of $\Gamma_\theta = \langle S, T^2 \rangle$ in $\mathrm{SL}_2(\mathbb{Z})$ (the stabilizers of the three even spin structures $\vartheta_3$, $\vartheta_4$, $\vartheta_2$): $S$ fixes $I_3$ and swaps $I_4 \leftrightarrow I_2$ (exchanging Formula II at $\tau$ with Formula III at $\tau' = -1/\tau$), while $T$ swaps $I_3 \leftrightarrow -I_4$ (switching $x^5 + 5 x + c$ to $x^5 - 5 x + c$ and sending Formula I at $\tau + 5$ to Formula II at $\tau$). In the degree-$2$ Kummer cover $X(2)[k] \to X(2)[\lambda]$ defined by $\lambda = k^2$, one has $I_4(k^2) = [4(1 + k^2)^2 / (k(1 - k^2))]^2$ because $\lambda(1 - \lambda)^2 = [k(1 - k^2)]^2$ has even multiplicity at $\lambda = 1$, whereas $\lambda(1 - \lambda) = k^2(1 - k^2)$ retains odd multiplicity at $\lambda = 1$, keeping the Bring--Legendre octic irreducible over $\mathbb{Q}(c)$ (with Galois group $D_4$).
+
+Concretely, at $c = 2$ the invertible substitution $X \mapsto Y/2$ converts $256 X^8 - 512 X^6 + 400 X^4 - 144 X^2 + 16 \in \mathbb{Q}[X]$ into the monic integer polynomial $Q(Y) = Y^8 - 8 Y^6 + 25 Y^4 - 36 Y^2 + 16 \in \mathbb{Z}[Y]$, with values $Q(0) = 16$, $Q(\pm 1) = -2$, $Q(\pm 2) = 16$, and $Q(\pm 3) = 2446$. By Gauss's lemma, it suffices to rule out monic factorizations $Q = A B$ in $\mathbb{Z}[Y]$ with $1 \le \deg A \le 4$. Write $A(Y) = \sum_{j=0}^d a_j Y^j$ ($a_d = 1$). If $d = 1$, then $1 \pm a_0 \in \{\pm 1, \pm 2\}$ forces $a_0 = 0$, contradicting $a_0 \mid 16$. If $d = 2$, then $1 \pm a_1 + a_0 \in \{\pm 1, \pm 2\}$, $a_0 \mid 16$, and $A(2) \mid 16$ leave only $A(Y) = Y^2 - 2$, which fails $A(3) = 7 \nmid 2446$. If $d = 3$, then $A(\pm 1) \in \{\pm 1, \pm 2\}$ bounds $-3 \le a_1 \le 1$ and $|a_2 + a_0| \le 2$, while $|A(\pm 2)| \le 16$ eliminates $|a_0| \in \{8, 16\}$ (since $A(2) + A(-2) = 8(a_2 + a_0) - 6 a_0 \in [-32, 32]$); for the remaining finite list of triples $(a_0, a_1, a_2)$ with $a_0 \in \{\pm 1, \pm 2, \pm 4\}$, direct divisibility eliminates every candidate against $A(\pm 2) \mid 16$ and $A(\pm 3) \mid 2446$. Finally, if $d = \deg B = 4$ with $B(Y) = \sum_{j=0}^4 b_j Y^j$ ($b_4 = 1$), comparing the coefficients of $Y^7$, $Y^6$, $Y$, and $1$ gives $b_3 = -a_3$, $a_2 + b_2 = a_3^2 - 8$, $a_0 b_1 + a_1 b_0 = 0$, and $a_0 b_0 = 16$. Since $A(\pm 1) B(\pm 1) = -2$ forces $u_{\pm} := A(\pm 1) + B(\pm 1) \in \{-1, 1\}$, adding and subtracting give $u_+ + u_- = 2(a_3^2 + a_0 + b_0 - 6) \in \{-2, 0, 2\}$ and $u_+ - u_- = 2(a_1 + b_1)$. Hence $a_3^2 \in \{5, 6, 7\} - (a_0 + b_0)$, which contains no integer square for $(a_0, b_0)$ with $a_0 + b_0 \in \{17, 10, 8, -8, -17\}$ and leaves only $\{a_0, b_0\} = \{-8, -2\}$ with $a_3^2 = 16$; there $u_+ + u_- = 0$ forces $u_+ - u_- = \pm 2$ and $a_1 + b_1 = \pm 1$, contradicting $a_0 b_1 + a_1 b_0 = 0$, which implies $3 \mid (a_1 + b_1)$. Thus $Q(Y)$ and the $c = 2$ Bring--Legendre octic are irreducible over $\mathbb{Q}$.
+\end{proof}
+
+\section{Formalization Summary}
+
+The entire development is formalized in Lean in \texttt{Mathoverflow481673.lean}, with zero unproved assumptions, zero custom axioms, and every public theorem depending exclusively on the standard foundational axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. All $57$ public declarations ($38$ definitions and $19$ theorems) in namespace \texttt{Mathoverflow481673} are catalogued in Table~\ref{tab:lean-decls} in strictly ascending source-line order.
+
+{\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{longtable}{@{}lll>{\raggedright\arraybackslash}p{1.74in}@{}}
+\caption{Public definitions and theorems in \texttt{Mathoverflow481673.lean} in ascending line order.}\label{tab:lean-decls}\\
+\toprule
+Declaration & Kind & Source line & Mathematical content \\
+\midrule
+\endfirsthead
+\toprule
+Declaration & Kind & Source line & Mathematical content \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\leandecl{zeta5} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L10} & Primitive fifth root of unity $\zeta_5 = e^{2 \pi i / 5}$ \\
+\leandecl{bringFactor} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L15} & Rational Bring map $\Phi(u) = (5 u^3 - 5 u^2 + u)/(10 u^2 - 6 u + 1)$ \\
+\leandecl{fiedlerResolvent} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L20} & One-parameter degree-$5$ Fiedler resolvent $\mathcal{F}_A(X) \in \mathbb{C}[X]$ \\
+\leandecl{fiedlerInvariant} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L30} & Rational Fiedler invariant $J(A) = (A - 1)^4(A^2 - 6 A + 25)/A$ \\
+\leandecl{fiedlerResolvent\_tschirnhaus\_elimination} & \texttt{theorem} & \texttt{Mathoverflow481673.lean\#L501} & Resultant--reciprocity Tschirnhaus elimination for $\Phi(u_n)$ (Theorem 2.2(a)) \\
+\leandecl{fiedlerResolvent\_bring\_factorizations} & \texttt{theorem} & \texttt{Mathoverflow481673.lean\#L596} & Complete Bring factorizations $X^5 \pm 5 X + c$ from $c^4 = \pm J(A)$ (Theorem 2.2(b)) \\
+\leandecl{fiedlerResolvent\_discriminant\_and\_lemniscatic} & \texttt{theorem} & \texttt{Mathoverflow481673.lean\#L653} & Double-root square identity and lemniscatic $\mathcal{F}_1(X)$ collapse (Theorem 2.2(c)) \\
+\leandecl{theta2} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L743} & Principal-branch Jacobi theta constant $\vartheta_2(z) = 2 z^{1/4} \sum_{n \ge 0} z^{n(n+1)}$ \\
+\leandecl{theta2Quarter} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L748} & Single-valued quarter-nome series $\widetilde{\vartheta}_2(t) = 2 t \sum_{n \ge 0} t^{4 n(n+1)}$ \\
+\leandecl{theta2Tau} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L752} & Upper-half-plane theta constant $\theta_2(\tau) = \widetilde{\vartheta}_2(e^{\pi i \tau / 4})$ \\
+\leandecl{theta3} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L756} & Jacobi theta constant $\vartheta_3(z) = \sum_{n \in \mathbb{Z}} z^{n^2}$ \\
+\leandecl{theta4} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L760} & Jacobi theta constant $\vartheta_4(z) = \sum_{n \in \mathbb{Z}} (-1)^n z^{n^2}$ \\
+\leandecl{modularLambda} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L764} & Modular lambda function $\lambda(\tau) = \theta_2(\tau)^4 / \vartheta_3(e^{\pi i \tau})^4$ \\
+\leandecl{jacobi\_triple\_product} & \texttt{theorem} & \texttt{Mathoverflow481673.lean\#L1306} & Jacobi triple product identity for all $\lvert q \rvert < 1$, $z \ne 0$ (equation (3.2)) \\
+\leandecl{jacobi\_quartic\_and\_landen} & \texttt{theorem} & \texttt{Mathoverflow481673.lean\#L1837} & Jacobi quartic $\vartheta_2^4 + \vartheta_4^4 = \vartheta_3^4$ and Landen doubling (equation (3.5)) \\
+\leandecl{level5Hauptmodul} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L2202} & Level-$5$ theta Hauptmodul $A_3(\tau) = 25(m - 1)/[m(5 - m)]$ \\
+\leandecl{level5HauptmodulTheta2} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L2209} & Dual level-$5$ Hauptmodul $A_2(\tau')$ built from $m_2 = \theta_2(\tau')^2 / \theta_2(5 \tau')^2$ \\
+\leandecl{level5\_berndt\_and\_bring\_legendre} & \texttt{theorem} & \texttt{Mathoverflow481673.lean\#L3448} & Degree-$5$ theta--multiplier and level-$5$ $I_3, I_4$ identities (Theorem 3.2) \\
+\leandecl{ellipticK} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L3866} & Complete elliptic integral $K(k) = \int_0^1 [(1 - t^2)(1 - k^2 t^2)]^{-1/2}\,dt$ \\
+\leandecl{ellipticTau} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L3870} & Period ratio $\tau(k) = i K(\sqrt{1 - k^2})/K(k)$ \\
+\leandecl{nome} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L3874} & Elliptic nome $q(k) = e^{\pi i \tau(k)}$ \\
+\leandecl{nomeFifth} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L3878} & Positive real fifth root $q_{1/5}(k) = e^{\pi i \tau(k)/5}$ \\
+\leandecl{gaussEllipticIntegral} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L3883} & Gauss integral $I(a, b) = \int_0^{\pi/2} (a^2 \sin^2\theta + b^2 \cos^2\theta)^{-1/2}\,d\theta$ \\
+\leandecl{jacobi\_elliptic\_inversion} & \texttt{theorem} & \texttt{Mathoverflow481673.lean\#L4631} & Positivity of $K$, $\vartheta_3(q(k))^2 = 2 K(k)/\pi$, and $\lambda(\tau(k)) = k^2$ (Theorem 4.1(b)) \\
+\leandecl{thetaParamDenom} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L4812} & Shared denominator $D_n(\vartheta; p, q) = \vartheta(\zeta_5^n p)^2 - 4 \vartheta(q)^2 + 5 \vartheta(q^5)^2$ \\
+\leandecl{thetaParam} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L4818} & Five-dissection theta parameter $u_n(\vartheta; p, q)$ (equation (1.5)) \\
+\leandecl{bringOctic} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L4823} & Bring--Legendre octic relation for Formula I (equation (1.7)) \\
+\leandecl{modulusI} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L4827} & Closed-form nested-radical modulus $k_{\mathrm{I}}(c)$ of Formula I (equation (1.8)) \\
+\leandecl{rootI} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L4832} & Formula I root map $x_n = -c\,\Phi(u_n(\vartheta_3; q_{1/5}(k), q(k)))$ \\
+\leandecl{bringQuartic} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L4837} & Hermite's quartic relation for Formula II (equation (1.9)) \\
+\leandecl{modulusIITrig} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L4842} & Trigonometric modulus $k_{\mathrm{II}}^{\mathrm{trig}}(c) = \tan(\frac{1}{4}\arcsin(16/c^2))$ \\
+\leandecl{modulusIIRad} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L4848} & Nested-radical modulus $k_{\mathrm{II}}^{\mathrm{rad}}(c)$ of Formula II (equation (1.10)) \\
+\leandecl{rootII} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L4855} & Formula II root map $x_n = c\,\Phi(u_n(\vartheta_4; q_{1/5}(k), q(k)))$ \\
+\leandecl{rootITau} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L4860} & Upper-half-plane Formula I root map for general $(c, \tau) \in \mathbb{C} \times \mathcal{H}$ \\
+\leandecl{rootIITau} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L4868} & Upper-half-plane Formula II root map covering $0 < \lvert c \rvert < 4$ \\
+\leandecl{compTau} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L4875} & Complementary period ratio $\tau'(k) = -1/\tau(k)$ \\
+\leandecl{rootIIIPrincipal} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L4881} & Principal-branch $\vartheta_2(\zeta_5^n (q')^{1/5})$ candidate for Formula III \\
+\leandecl{rootIIITauShift} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L4889} & Upper-half-plane $2 n$-shift $\theta_2((\tau' + 2 n)/5)$ candidate for Formula III \\
+\leandecl{rootIIIModular} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L4896} & Five-root modular-shift $\vartheta_2$ completion at $\tau'_n = -1/(\tau(k) + 2 n)$ \\
+\leandecl{rootIIIQuarter} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L4905} & Single-modulus five-root quarter-nome $\widetilde{\vartheta}_2$ Formula III (equation (1.14)) \\
+\leandecl{spinInvariant3} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L4911} & Even-spin invariant $I_3(\lambda) = 16(2\lambda - 1)^4/[\lambda(1 - \lambda)]$ \\
+\leandecl{spinInvariant4} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L4916} & Even-spin invariant $I_4(\lambda) = 16(1 + \lambda)^4/[\lambda(1 - \lambda)^2]$ \\
+\leandecl{spinInvariant2} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L4921} & Even-spin invariant $I_2(\lambda) = 16(\lambda - 2)^4/[\lambda^2(1 - \lambda)]$ \\
+\leandecl{kleinJFromLambda} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L4926} & Klein $j$-invariant $j(\lambda) = 256(1 - \lambda + \lambda^2)^3/[\lambda^2(1 - \lambda)^2]$ \\
+\leandecl{bringOcticRatPoly} & \texttt{def} & \texttt{Mathoverflow481673.lean\#L4931} & Rational Bring--Legendre octic polynomial in $\mathbb{Q}[X]$ \\
+\leandecl{bring\_theta3\_general\_tau} & \texttt{theorem} & \texttt{Mathoverflow481673.lean\#L5013} & General $\tau \in \mathcal{H}$ and complex $c$ factorization for Formula I (Theorem 5.1(a)) \\
+\leandecl{bring\_theta4\_general\_tau} & \texttt{theorem} & \texttt{Mathoverflow481673.lean\#L5115} & General $\tau \in \mathcal{H}$ and complex $c$ factorization for Formula II (Theorem 5.1(b)) \\
+\leandecl{bringOctic\_classification} & \texttt{theorem} & \texttt{Mathoverflow481673.lean\#L5246} & Exact classification of roots of the Bring octic in $(0, 1)$ (Theorem 1.1(a)) \\
+\leandecl{bring\_formula\_I} & \texttt{theorem} & \texttt{Mathoverflow481673.lean\#L5353} & Formula I: nonvanishing, factorization, distinctness, conjugation (Theorem 1.1(a)) \\
+\leandecl{bring\_formula\_I\_lemniscatic} & \texttt{theorem} & \texttt{Mathoverflow481673.lean\#L5399} & Lemniscatic $c = 0$ limit: $m(i) = 5(\sqrt{5} - 2)$, $A_3(i) = 1$, pole (Theorem 1.1(b)) \\
+\leandecl{bringQuartic\_classification} & \texttt{theorem} & \texttt{Mathoverflow481673.lean\#L5662} & Complete classification of Hermite's quartic and $k_{\mathrm{II}}^{\mathrm{rad}}$ (Theorem 1.2(a)) \\
+\leandecl{bring\_formula\_II} & \texttt{theorem} & \texttt{Mathoverflow481673.lean\#L5869} & Formula II for $\lvert c \rvert \ge 4$, including double-root $c = \pm 4$ (Theorem 1.2(b)) \\
+\leandecl{bring\_formula\_II\_casus\_irreducibilis} & \texttt{theorem} & \texttt{Mathoverflow481673.lean\#L6049} & Fricke-circle extension of Formula II across $0 < \lvert c \rvert < 4$ (Theorem 1.2(c)) \\
+\leandecl{bring\_formula\_III\_resolutions} & \texttt{theorem} & \texttt{Mathoverflow481673.lean\#L6320} & Single-modulus five-root $\widetilde{\vartheta}_2$ Formula III, $n \in \{0, 4\}$, and $\tau'_n$ (Theorem 1.3(a)) \\
+\leandecl{bring\_formula\_III\_branch\_obstruction} & \texttt{theorem} & \texttt{Mathoverflow481673.lean\#L7540} & Branch-cut failure on $\{1, 2, 3, 4\}$ and $\{1, 2, 3\}$ for $c \ge 2000$ (Theorem 1.3(b)) \\
+\leandecl{bring\_spin\_orbit\_octic\_and\_kleinJ} & \texttt{theorem} & \texttt{Mathoverflow481673.lean\#L8104} & $S_3$ orbit, irreducible $c = 2$ octic, Klein $j$ quadratics, and CM roots (Theorem 1.4) \\
+\leandecl{bring\_formulas\_main} & \texttt{theorem} & \texttt{Mathoverflow481673.lean\#L8195} & Headline resolution of Formulas I and II for MathOverflow Question 481673 \\
+\end{longtable}}
+
+\begin{thebibliography}{99}
+
+\bibitem{Berndt1991}
+B. C. Berndt, {\itshape Ramanujan's Notebooks, Part~III}, Springer-Verlag, New York, 1991. \url{https://doi.org/10.1007/978-1-4612-0965-2}
+
+\bibitem{Berndt2006}
+B. C. Berndt, {\itshape Number Theory in the Spirit of Ramanujan}, Student Mathematical Library, vol.~34, American Mathematical Society, Providence, RI, 2006. \url{https://doi.org/10.1090/stml/034}
+
+\bibitem{DoyleMcMullen1989}
+P. Doyle and C. McMullen, Solving the quintic by iteration, {\itshape Acta Math.}\ \textbf{163} (1989), 151--180. \url{https://doi.org/10.1007/BF02392735}
+
+\bibitem{Duke2005}
+W. Duke, Continued fractions and modular functions, {\itshape Bull.\ Amer.\ Math.\ Soc.\ (N.S.)}\ \textbf{42} (2005), no.~2, 137--163. \url{https://doi.org/10.1090/S0273-0979-05-01047-5}
+
+\bibitem{Kiepert1879}
+L. Kiepert, Aufl\"osung der Gleichungen f\"unften Grades, {\itshape J. Reine Angew.\ Math.}\ \textbf{87} (1879), 114--133. \url{https://doi.org/10.1515/crll.1879.87.114}
+
+\bibitem{King1996}
+R. B. King, {\itshape Beyond the Quartic Equation}, Birkh\"auser, Boston, MA, 1996. \url{https://doi.org/10.1007/978-0-8176-4849-7}
+
+\bibitem{Newman1985}
+D. J. Newman, A simplified version of the fast algorithms of Brent and Salamin, {\itshape Math.\ Comp.}\ \textbf{44} (1985), no.~169, 207--210. \url{https://doi.org/10.1090/S0025-5718-1985-0771042-1}
+
+\bibitem{Piezas2024}
+Tito Piezas III, Two new formulas to solve the Bring quintic using only Jacobi $\vartheta_3(q)$ and $\vartheta_4(q)$, MathOverflow Question 481673 (2024). \url{https://mathoverflow.net/questions/481673}
+
+\bibitem{WhittakerWatson1996}
+E. T. Whittaker and G. N. Watson, {\itshape A Course of Modern Analysis}, Cambridge Mathematical Library, Cambridge University Press, Cambridge, 1996. \url{https://doi.org/10.1017/CBO9780511608759}
+
+\end{thebibliography}
+
+\end{document}

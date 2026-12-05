@@ -1,0 +1,31 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow481673.fiedlerResolvent_tschirnhaus_elimination",
+    "Mathoverflow481673.fiedlerResolvent_bring_factorizations",
+    "Mathoverflow481673.fiedlerResolvent_discriminant_and_lemniscatic",
+    "Mathoverflow481673.jacobi_triple_product",
+    "Mathoverflow481673.jacobi_quartic_and_landen",
+    "Mathoverflow481673.level5_berndt_and_bring_legendre",
+    "Mathoverflow481673.jacobi_elliptic_inversion",
+    "Mathoverflow481673.bring_theta3_general_tau",
+    "Mathoverflow481673.bring_theta4_general_tau",
+    "Mathoverflow481673.bringOctic_classification",
+    "Mathoverflow481673.bring_formula_I",
+    "Mathoverflow481673.bring_formula_I_lemniscatic",
+    "Mathoverflow481673.bringQuartic_classification",
+    "Mathoverflow481673.bring_formula_II",
+    "Mathoverflow481673.bring_formula_II_casus_irreducibilis",
+    "Mathoverflow481673.bring_formula_III_resolutions",
+    "Mathoverflow481673.bring_formula_III_branch_obstruction",
+    "Mathoverflow481673.bring_spin_orbit_octic_and_kleinJ",
+    "Mathoverflow481673.bring_formulas_main"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
