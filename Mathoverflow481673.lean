@@ -962,7 +962,7 @@ private lemma prod_one_add_norm_bound {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (N
   have hr2 : r ^ 2 < 1 := pow_lt_one₀ hr0 hr1 (by omega)
   calc ∏ j ∈ Finset.range N, (1 + r ^ (2 * (j + 1)))
       ≤ ∏ j ∈ Finset.range N, Real.exp (r ^ (2 * (j + 1))) :=
-        Finset.prod_le_prod (fun j _ => by positivity) fun j _ =>
+        Finset.prod_le_prod₀ (fun j _ => by positivity) fun j _ =>
           by linarith [Real.add_one_le_exp (r ^ (2 * (j + 1)))]
     _ = Real.exp (∑ j ∈ Finset.range N, r ^ (2 * (j + 1))) := (Real.exp_sum _ _).symm
     _ ≤ Real.exp (1 / (1 - r ^ 2)) := by
@@ -1362,7 +1362,7 @@ theorem jacobi_triple_product (q z : ℂ) (hq : ‖q‖ < 1) (hz : z ≠ 0) :
   have hPup : ∀ m : ℕ, ‖P m‖ ≤ M := fun m => by
     calc ‖P m‖ ≤ ∏ j ∈ Finset.range m, ‖1 - q ^ (2 * (j + 1))‖ := (norm_prod _ _).le
       _ ≤ ∏ j ∈ Finset.range m, (1 + ‖q‖ ^ (2 * (j + 1))) :=
-          Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun j _ => by
+          Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun j _ => by
             simpa only [norm_one, norm_pow] using norm_sub_le (1 : ℂ) (q ^ (2 * (j + 1)))
       _ ≤ M := prod_one_add_norm_bound (norm_nonneg q) hq m
   let C : ℝ := M ^ 2 / δ ^ 2
@@ -7317,12 +7317,12 @@ private lemma obst_tr_half {k yp tr : ℝ} {τ' : ℂ} (hτ' : 0 < τ'.im) (hyp 
       refine le_of_tendsto (Filter.Tendsto.norm
         (ms_q hq_r 2 2 (by omega)).hasProd.tendsto_prod_nat)
         (Filter.Eventually.of_forall fun N => ?_)
-      rw [norm_prod]; exact Finset.prod_le_one (fun _ _ => norm_nonneg _) fun m _ => h1 m
+      rw [norm_prod]; exact Finset.prod_le_one₀ (fun _ _ => norm_nonneg _) fun m _ => h1 m
     have hp2 : ‖∏' m : ℕ, ((1 : ℂ) - (r : ℂ) ^ (2 * m + 1))‖ ≤ 1 := by
       refine le_of_tendsto (Filter.Tendsto.norm
         (ms_q hq_r 2 1 (by omega)).hasProd.tendsto_prod_nat)
         (Filter.Eventually.of_forall fun N => ?_)
-      rw [norm_prod]; exact Finset.prod_le_one (fun _ _ => norm_nonneg _) fun m _ => h2 m
+      rw [norm_prod]; exact Finset.prod_le_one₀ (fun _ _ => norm_nonneg _) fun m _ => h2 m
     rw [norm_mul, norm_pow]
     exact mul_le_one₀ hp1 (sq_nonneg _) (pow_le_one₀ (norm_nonneg _) hp2)
   obtain ⟨_, h3r, h2r, _, h3gt, _⟩ := theta_im hyp
